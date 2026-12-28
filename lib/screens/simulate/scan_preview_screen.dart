@@ -1,0 +1,289 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/constants/app_colors.dart';
+import '../../core/utils/aha_calculator.dart';
+import '../../models/drink_simulation.dart';
+import '../../models/user_profile.dart';
+import '../../providers/app_state.dart';
+import 'edit_composition_screen.dart';
+import 'result_screen.dart';
+
+class ScanPreviewScreen extends StatefulWidget {
+  final DrinkSimulation initialDrink;
+  final String? previewImagePath;
+
+  const ScanPreviewScreen({
+    super.key,
+    required this.initialDrink,
+    this.previewImagePath,
+  });
+
+  @override
+  State<ScanPreviewScreen> createState() => _ScanPreviewScreenState();
+}
+
+class _ScanPreviewScreenState extends State<ScanPreviewScreen> {
+  late DrinkSimulation _draft;
+
+  @override
+  void initState() {
+    super.initState();
+    _draft = widget.initialDrink;
+  }
+
+  String _fmtNum(double value, AppLanguage lang, {int decimals = 1}) {
+    final raw = value % 1 == 0
+        ? value.toStringAsFixed(0)
+        : value.toStringAsFixed(decimals).replaceAll(RegExp(r'\.?0+$'), '');
+    return lang == AppLanguage.id ? raw.replaceAll('.', ',') : raw;
+  }
+
+  Future<void> _openEdit() async {
+    final edited = await Navigator.of(context).push<DrinkSimulation>(
+      MaterialPageRoute<DrinkSimulation>(
+        builder: (_) => EditCompositionScreen(initialDrink: _draft),
+      ),
+    );
+    if (edited != null && mounted) {
+      setState(() => _draft = edited);
+    }
+  }
+
+  void _simulate(AppState state) {
+    state.commitSimulation(_draft);
+    final saved = state.activeResult ?? _draft;
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(builder: (_) => ResultScreen(drink: saved)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<AppState>();
+    final s = state.strings;
+    final isId = state.lang == AppLanguage.id;
+    final photoPath = widget.previewImagePath;
+    final hasPreviewPhoto =
+        photoPath != null &&
+        photoPath.isNotEmpty &&
+        File(photoPath).existsSync();
+
+    return Scaffold(
+      appBar: AppBar(
+        leadingWidth: 104,
+        leading: TextButton.icon(
+          onPressed: () => Navigator.of(context).pop(),
+          icon: const Icon(Icons.arrow_back_ios_new, size: 15),
+          label: Text(
+            s.back,
+            style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500),
+          ),
+          style: TextButton.styleFrom(
+            foregroundColor: AppColors.ink,
+            alignment: Alignment.centerLeft,
+            padding: const EdgeInsets.only(left: 12),
+          ),
+        ),
+        title: Text(s.previewTitle),
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+          children: [
+            if (hasPreviewPhoto) ...[
+              Card(
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Image.file(
+                      File(photoPath),
+                      height: 190,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      child: Text(
+                        isId
+                            ? 'Pratinjau foto sementara (tidak disimpan ke riwayat). OCR belum terhubung: angka di bawah masih sampel sementara, gunakan Edit untuk menyesuaikan.'
+                            : 'Temporary photo preview (not saved to history). OCR is not wired yet: values below are sample data, tap Edit to adjust.',
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          color: AppColors.textSecondary,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _draft.name,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      isId
+                          ? 'Periksa angka hasil bacaan sebelum disimulasikan.'
+                          : 'Review the detected values before simulating.',
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 14),
+                      child: Divider(),
+                    ),
+                    _InfoRow(
+                      label: s.servingLabel,
+                      value:
+                          '${_fmtNum(_draft.servingSizeMl, state.lang, decimals: 0)} mL',
+                    ),
+                    _InfoRow(
+                      label: s.sugarLabel,
+                      value: AhaCalculator.formatSugar(
+                        _draft.sugarG,
+                        state.unit,
+                        lang: state.lang,
+                      ),
+                    ),
+                    _InfoRow(
+                      label: s.energyLabel,
+                      value:
+                          '${_fmtNum(_draft.energyKcal, state.lang, decimals: 0)} kkal',
+                    ),
+                    _InfoRow(
+                      label: s.sodiumLabel,
+                      value:
+                          '${_fmtNum(_draft.sodiumMg, state.lang, decimals: 0)} mg',
+                    ),
+                    _InfoRow(
+                      label: s.satFatLabel,
+                      value: '${_fmtNum(_draft.satFatG, state.lang)} g',
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 12),
+                      child: Divider(),
+                    ),
+                    Text(
+                      s.ingredientsLabel,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      _draft.ingredients.isEmpty
+                          ? (isId ? 'Belum diisi.' : 'Not provided.')
+                          : [
+                              for (
+                                int i = 0;
+                                i < _draft.ingredients.length;
+                                i++
+                              )
+                                '${i + 1}. ${_draft.ingredients[i]}',
+                            ].join('\n'),
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        color: AppColors.ink,
+                        height: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      _draft.hasWaterInIngredients
+                          ? (isId
+                                ? 'Air terdeteksi pada urutan #${_draft.waterRank} (akan digambar sebagai estimasi).'
+                                : 'Water detected at #${_draft.waterRank} (will render as estimated layer).')
+                          : s.noWaterNote,
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _openEdit,
+                    icon: const Icon(Icons.edit_outlined, size: 17),
+                    label: Text(s.edit),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () => _simulate(state),
+                    child: Text(s.btnSimulate),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const _InfoRow({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 13.5,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+              color: AppColors.ink,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

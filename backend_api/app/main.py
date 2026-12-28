@@ -1,0 +1,92 @@
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from app.chat_service import generate_chat_reply
+from app.config import settings
+from app.parser import parse_nutrition_text
+from app.schemas import (
+    ChatRequest,
+    ChatResponse,
+    ParseNutritionRequest,
+    ParseNutritionResponse,
+    SendVerificationRequest,
+    SendVerificationResponse,
+    VerifyCodeRequest,
+    VerifyCodeResponse,
+)
+from app.verification_service import (
+    VerificationError,
+    send_verification_code,
+    verify_email_code,
+)
+
+app = FastAPI(
+    title="SadarGula Local API",
+    description="Backend lokal untuk ekstraksi teks label nutrisi, Tanya AI, dan verifikasi email.",
+    version="0.3.0",
+)
+
+# Izinkan akses dari browser/emulator saat pengembangan lokal
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.get("/")
+def read_root():
+    return {
+        "app": "SadarGula API",
+        "status": "running",
+        "docs": "/docs",
+    }
+
+
+@app.get("/health")
+def health_check():
+    """Endpoint cek cepat status server dan konfigurasi layanan opsional."""
+    return {
+        "status": "ok",
+        "env": settings.app_env,
+        "llm_configured": settings.is_llm_configured,
+        "email_configured": settings.is_email_configured,
+    }
+
+
+@app.post("/parse-nutrition", response_model=ParseNutritionResponse)
+def parse_nutrition(payload: ParseNutritionRequest):
+    """Menerima teks OCR mentah dan mengembalikan JSON nutrisi terstruktur."""
+    return parse_nutrition_text(
+        raw_text=payload.raw_text,
+        drink_name=payload.drink_name,
+    )
+
+
+@app.post("/chat", response_model=ChatResponse)
+def chat(payload: ChatRequest):
+    """Endpoint edukasi Tanya AI dengan medical guardrail & konteks profil AHA."""
+    return generate_chat_reply(payload)
+
+
+@app.post("/auth/send-verification", response_model=SendVerificationResponse)
+def auth_send_verification(payload: SendVerificationRequest):
+    """Membuat dan mengirim OTP 6 digit (console_mock atau resend_api)."""
+    try:
+        return send_verification_code(
+            email=payload.email,
+            lang=payload.language,
+        )
+    except VerificationError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+
+
+@app.post("/auth/verify-code", response_model=VerifyCodeResponse)
+def auth_verify_code(payload: VerifyCodeRequest):
+    """Memverifikasi OTP 6 digit terhadap kode aktif di server."""
+    return verify_email_code(
+        email=payload.email,
+        code=payload.code,
+        lang=payload.language,
+    )
