@@ -380,17 +380,6 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void loginDemo() {
-    _isLoggedIn = true;
-    _needsEmailVerification = false;
-    _needsProfileSetup = false;
-    // Mode demo memakai data contoh di memori tanpa menyentuh Firestore
-    _history = MockData.sampleHistory();
-    _historyError = null;
-    _syncHistorySelections();
-    notifyListeners();
-  }
-
   // Navigasi
   void setTab(int index) {
     if (_currentTabIndex == index) return;

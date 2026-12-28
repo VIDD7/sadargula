@@ -207,15 +207,17 @@ void main() {
     expect(simRepo.store['uid-3']?.length, 1);
   });
 
-  test('logout membersihkan riwayat dan loginDemo memakai data contoh lokal saja', () async {
+  test('logout membersihkan riwayat dan akun baru tidak melihat data akun sebelumnya', () async {
     final authRepo = _FakeAuthRepository();
     final simRepo = _FakeSimulationRepository();
     simRepo.store['uid-4'] = [_makeDrink('sim-x', 'Soda Lemon', 27, 2)];
-    final user = _makeUser('uid-4');
+    simRepo.store['uid-5'] = [];
+
+    final user4 = _makeUser('uid-4');
     authRepo.session = AuthSessionResult(
-      uid: user.uid,
-      email: user.email,
-      profile: user,
+      uid: user4.uid,
+      email: user4.email,
+      profile: user4,
       emailVerified: true,
     );
 
@@ -231,9 +233,16 @@ void main() {
     expect(state.activeResult, isNull);
     expect(state.compareFirstId, isNull);
 
-    state.loginDemo();
-    expect(state.history, isNotEmpty);
-    // Mode demo tidak menyentuh store Firestore milik uid-4
+    // Login dengan akun lain yang belum punya riwayat -> harus tetap kosong
+    final user5 = _makeUser('uid-5');
+    authRepo.session = AuthSessionResult(
+      uid: user5.uid,
+      email: user5.email,
+      profile: user5,
+      emailVerified: true,
+    );
+    await state.login(email: user5.email, password: 'secret');
+    expect(state.history, isEmpty);
     expect(simRepo.store['uid-4']?.length, 1);
   });
 }
