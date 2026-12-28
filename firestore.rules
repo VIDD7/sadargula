@@ -1,0 +1,22 @@
+rules_version = '2';
+
+// Aturan keamanan Cloud Firestore untuk isolasi penuh per akun (uid) pada SadarGula.
+// Salin isi file ini ke Firebase Console -> Firestore Database -> Rules -> Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Setiap pengguna hanya dapat membaca & menulis profil miliknya sendiri
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      // Subkoleksi riwayat scan (snapshot angka/teks tanpa foto) khusus pemilik akun
+      match /scan_history/{scanId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+
+    // Tolak seluruh akses lain secara default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

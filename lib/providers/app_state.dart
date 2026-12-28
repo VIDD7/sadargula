@@ -20,11 +20,10 @@ class AppState extends ChangeNotifier {
        _authRepository = authRepository ?? AuthRepository(),
        _simulationRepository = simulationRepository ?? SimulationRepository() {
     _user = MockData.initialUser();
-    // Mulai kosong agar akun nyata menampilkan data Firestore (bukan data contoh)
+    // Mulai kosong agar akun nyata tidak menampilkan data contoh
     _history = [];
     _articles = MockData.sampleArticles();
-    _chatSessions = MockData.sampleChats()
-      ..removeWhere((session) => session.isExpired);
+    _chatSessions = [];
   }
 
   final ApiService _apiService;
@@ -367,7 +366,7 @@ class AppState extends ChangeNotifier {
     _currentTabIndex = 0;
     _historySubTab = 0;
     _insightSubTab = 0;
-    // Bersihkan riwayat sesi agar data akun sebelumnya tidak terbaca akun berikutnya
+    // Bersihkan riwayat sesi & chat agar data akun sebelumnya tidak terbaca akun berikutnya
     _history = [];
     _activeResult = null;
     _pendingScan = null;
@@ -375,6 +374,8 @@ class AppState extends ChangeNotifier {
     _compareSecondId = null;
     _isLoadingHistory = false;
     _historyError = null;
+    _chatSessions = [];
+    _activeChatId = null;
     _lastChatMode = null;
     _lastChatError = null;
     notifyListeners();

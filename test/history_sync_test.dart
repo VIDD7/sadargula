@@ -232,6 +232,8 @@ void main() {
     expect(state.history, isEmpty);
     expect(state.activeResult, isNull);
     expect(state.compareFirstId, isNull);
+    expect(state.validChatSessions, isEmpty);
+    expect(state.activeChat, isNull);
 
     // Login dengan akun lain yang belum punya riwayat -> harus tetap kosong
     final user5 = _makeUser('uid-5');
