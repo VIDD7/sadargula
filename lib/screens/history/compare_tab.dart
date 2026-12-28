@@ -60,7 +60,12 @@ class CompareTab extends StatelessWidget {
     }
 
     final first = state.findHistoryById(state.compareFirstId) ?? history[0];
-    final second = state.findHistoryById(state.compareSecondId) ?? history[1];
+    final second =
+        state.findHistoryById(state.compareSecondId) ??
+        history.firstWhere(
+          (item) => item.id != first.id,
+          orElse: () => history[1],
+        );
     final sharedScaleMl = math.max(first.servingSizeMl, second.servingSizeMl);
 
     // Kumpulkan legenda gabungan dari kedua botol
@@ -372,6 +377,8 @@ class _DrinkPicker extends StatelessWidget {
         ),
         Expanded(
           child: DropdownButtonFormField<String>(
+            // Key memastikan pilihan dropdown ikut sinkron saat data Firestore berubah
+            key: ValueKey('$label-$value-${items.length}'),
             initialValue: value,
             isExpanded: true,
             decoration: const InputDecoration(

@@ -8,28 +8,28 @@ import '../models/drink_simulation.dart';
 import '../models/insight_article.dart';
 import '../models/user_profile.dart';
 import '../repositories/auth_repository.dart';
+import '../repositories/simulation_repository.dart';
 import '../services/api_service.dart';
 
 class AppState extends ChangeNotifier {
-  AppState({ApiService? apiService, AuthRepository? authRepository})
-    : _apiService = apiService ?? ApiService(),
-      _authRepository = authRepository ?? AuthRepository() {
+  AppState({
+    ApiService? apiService,
+    AuthRepository? authRepository,
+    SimulationRepository? simulationRepository,
+  }) : _apiService = apiService ?? ApiService(),
+       _authRepository = authRepository ?? AuthRepository(),
+       _simulationRepository = simulationRepository ?? SimulationRepository() {
     _user = MockData.initialUser();
-    _history = MockData.sampleHistory();
+    // Mulai kosong agar akun nyata menampilkan data Firestore (bukan data contoh)
+    _history = [];
     _articles = MockData.sampleArticles();
     _chatSessions = MockData.sampleChats()
       ..removeWhere((session) => session.isExpired);
-    if (_history.isNotEmpty) {
-      _activeResult = _history.first;
-      _compareFirstId = _history.first.id;
-    }
-    if (_history.length > 1) {
-      _compareSecondId = _history[1].id;
-    }
   }
 
   final ApiService _apiService;
   final AuthRepository _authRepository;
+  final SimulationRepository _simulationRepository;
 
   late UserProfile _user;
   late List<DrinkSimulation> _history;
@@ -53,6 +53,9 @@ class AppState extends ChangeNotifier {
   String? _compareFirstId;
   String? _compareSecondId;
   String? _activeChatId;
+
+  bool _isLoadingHistory = false;
+  String? _historyError;
 
   bool _isSendingChat = false;
   String? _lastChatMode;
@@ -100,9 +103,80 @@ class AppState extends ChangeNotifier {
   String? get compareFirstId => _compareFirstId;
   String? get compareSecondId => _compareSecondId;
 
+  bool get isLoadingHistory => _isLoadingHistory;
+  String? get historyError => _historyError;
+
   bool get isSendingChat => _isSendingChat;
   String? get lastChatMode => _lastChatMode;
   String? get lastChatError => _lastChatError;
+
+  /// Menjaga activeResult dan pilihan Bandingkan tetap valid setelah riwayat berubah.
+  void _syncHistorySelections() {
+    if (_history.isEmpty) {
+      _activeResult = null;
+      _compareFirstId = null;
+      _compareSecondId = null;
+      return;
+    }
+
+    if (_activeResult == null || findHistoryById(_activeResult!.id) == null) {
+      _activeResult = _history.first;
+    }
+    if (_compareFirstId == null || findHistoryById(_compareFirstId) == null) {
+      _compareFirstId = _history.first.id;
+    }
+
+    if (_history.length < 2) {
+      _compareSecondId = null;
+      return;
+    }
+
+    final validSecond =
+        _compareSecondId != null &&
+        _compareSecondId != _compareFirstId &&
+        findHistoryById(_compareSecondId) != null;
+    if (!validSecond) {
+      final other = _history.firstWhere(
+        (item) => item.id != _compareFirstId,
+        orElse: () => _history[1],
+      );
+      _compareSecondId = other.id;
+    }
+  }
+
+  /// Muat ulang riwayat scan dari Cloud Firestore (`users/{uid}/scan_history`).
+  Future<void> loadHistory({bool force = false}) async {
+    if (!_isSyncedWithFirebase) return;
+    if (_isLoadingHistory && !force) return;
+
+    final targetUid = _user.uid;
+    _isLoadingHistory = true;
+    _historyError = null;
+    notifyListeners();
+
+    try {
+      final items = await _simulationRepository.fetchHistory(targetUid);
+      // Abaikan hasil jika user sudah logout/ganti akun saat request berjalan
+      if (!_isSyncedWithFirebase || _user.uid != targetUid) return;
+      _history = List<DrinkSimulation>.from(items);
+      _syncHistorySelections();
+    } catch (e) {
+      if (!_isSyncedWithFirebase || _user.uid != targetUid) return;
+      _historyError = lang == AppLanguage.id
+          ? 'Gagal memuat riwayat dari server. Tarik ke bawah untuk coba lagi.'
+          : 'Failed to load scan history. Pull down to retry.';
+      debugPrint('[FIRESTORE HISTORY LOAD ERROR] $e');
+    } finally {
+      _isLoadingHistory = false;
+      notifyListeners();
+    }
+  }
+
+  void clearHistoryError() {
+    if (_historyError == null) return;
+    _historyError = null;
+    notifyListeners();
+  }
 
   DrinkSimulation? findHistoryById(String? id) {
     if (id == null) return null;
@@ -125,6 +199,9 @@ class AppState extends ChangeNotifier {
     try {
       final session = await _authRepository.restoreSession();
       _applyAuthSession(session);
+      if (_isSyncedWithFirebase) {
+        await loadHistory();
+      }
     } catch (e) {
       _authInitError = e.toString();
       _isLoggedIn = false;
@@ -179,6 +256,9 @@ class AppState extends ChangeNotifier {
     );
     _applyAuthSession(session);
     notifyListeners();
+    if (_isSyncedWithFirebase) {
+      await loadHistory(force: true);
+    }
   }
 
   Future<void> register({
@@ -231,6 +311,9 @@ class AppState extends ChangeNotifier {
     _isLoggedIn = true;
     _currentTabIndex = 0;
     notifyListeners();
+    if (_isSyncedWithFirebase) {
+      await loadHistory(force: true);
+    }
   }
 
   Future<void> requestEmailChange({
@@ -284,6 +367,14 @@ class AppState extends ChangeNotifier {
     _currentTabIndex = 0;
     _historySubTab = 0;
     _insightSubTab = 0;
+    // Bersihkan riwayat sesi agar data akun sebelumnya tidak terbaca akun berikutnya
+    _history = [];
+    _activeResult = null;
+    _pendingScan = null;
+    _compareFirstId = null;
+    _compareSecondId = null;
+    _isLoadingHistory = false;
+    _historyError = null;
     _lastChatMode = null;
     _lastChatError = null;
     notifyListeners();
@@ -293,6 +384,10 @@ class AppState extends ChangeNotifier {
     _isLoggedIn = true;
     _needsEmailVerification = false;
     _needsProfileSetup = false;
+    // Mode demo memakai data contoh di memori tanpa menyentuh Firestore
+    _history = MockData.sampleHistory();
+    _historyError = null;
+    _syncHistorySelections();
     notifyListeners();
   }
 
@@ -370,18 +465,69 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void commitSimulation(DrinkSimulation drink) {
+  Future<void> commitSimulation(DrinkSimulation drink) async {
     final saved = drink.copyWith(
       id: drink.id.isEmpty
           ? 'sim-${DateTime.now().millisecondsSinceEpoch}'
           : drink.id,
       createdAt: DateTime.now(),
     );
+
+    // Perbarui daftar lokal terlebih dahulu agar transisi ke ResultScreen instan
+    _history.removeWhere((item) => item.id == saved.id);
     _history.insert(0, saved);
     _activeResult = saved;
     _pendingScan = null;
-    _compareFirstId ??= saved.id;
+    _historyError = null;
+    _syncHistorySelections();
     notifyListeners();
+
+    if (_isSyncedWithFirebase) {
+      try {
+        await _simulationRepository.saveSimulation(
+          uid: _user.uid,
+          drink: saved,
+        );
+      } catch (e) {
+        _historyError = lang == AppLanguage.id
+            ? 'Hasil tampil di layar, tetapi gagal menyimpan ke cloud.'
+            : 'Result is shown locally, but failed to sync to cloud.';
+        debugPrint('[FIRESTORE HISTORY SAVE ERROR] $e');
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<bool> deleteSimulation(String simulationId) async {
+    final removedIndex = _history.indexWhere((item) => item.id == simulationId);
+    if (removedIndex == -1) return false;
+
+    final removedItem = _history.removeAt(removedIndex);
+    _historyError = null;
+    _syncHistorySelections();
+    notifyListeners();
+
+    if (_isSyncedWithFirebase) {
+      try {
+        await _simulationRepository.deleteSimulation(
+          uid: _user.uid,
+          simulationId: simulationId,
+        );
+      } catch (e) {
+        // Kembalikan item ke posisi semula bila penghapusan di cloud gagal
+        final safeIndex = removedIndex.clamp(0, _history.length);
+        _history.insert(safeIndex, removedItem);
+        _historyError = lang == AppLanguage.id
+            ? 'Gagal menghapus riwayat di server. Coba lagi.'
+            : 'Failed to delete history on server. Please try again.';
+        _syncHistorySelections();
+        debugPrint('[FIRESTORE HISTORY DELETE ERROR] $e');
+        notifyListeners();
+        return false;
+      }
+    }
+
+    return true;
   }
 
   void openSimulation(DrinkSimulation drink) {
@@ -435,6 +581,9 @@ class AppState extends ChangeNotifier {
         _isLoggedIn = true;
       }
       notifyListeners();
+      if (_isSyncedWithFirebase) {
+        await loadHistory(force: true);
+      }
     }
     return result;
   }
