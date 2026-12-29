@@ -52,18 +52,29 @@ class ResultScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        leadingWidth: 104,
-        leading: TextButton.icon(
-          onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(Icons.arrow_back_ios_new, size: 15),
-          label: Text(
-            s.back,
-            style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500),
-          ),
-          style: TextButton.styleFrom(
-            foregroundColor: AppColors.ink,
-            alignment: Alignment.centerLeft,
-            padding: const EdgeInsets.only(left: 12),
+        leadingWidth: 60,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: Center(
+            child: Material(
+              color: AppColors.surface,
+              shape: const CircleBorder(
+                side: BorderSide(color: Color(0xFFE3E7EE)),
+              ),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: () => Navigator.of(context).pop(),
+                child: const SizedBox(
+                  width: 38,
+                  height: 38,
+                  child: Icon(
+                    Icons.arrow_back_ios_new_rounded,
+                    size: 16,
+                    color: AppColors.ink,
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
         title: Text(s.resultTitle),
@@ -119,15 +130,15 @@ class ResultScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 14),
                     LayoutBuilder(
                       builder: (context, constraints) {
-                        final w = constraints.maxWidth.clamp(240.0, 328.0);
+                        final w = constraints.maxWidth.clamp(230.0, 312.0);
                         return BottleVisualizer(
                           drink: drink,
                           lang: state.lang,
                           width: w,
-                          height: 256,
+                          height: 212,
                           showCallouts: true,
                           showScaleLabel: true,
                           showLegend: true,

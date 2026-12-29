@@ -231,18 +231,56 @@ class _ProfileScreenState extends State<ProfileScreen> {
         : '?';
     final avatarImage = _resolveAvatarImage(user.photoPath);
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-      children: [
-        const Text(
-          'Profile',
-          style: TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w700,
-            color: AppColors.ink,
-          ),
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFF6F5F0), Color(0xFFFAFAFC)],
+          stops: [0.0, 0.36],
         ),
-        const SizedBox(height: 18),
+      ),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  s.navProfile,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.ink,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const EditProfileScreen(),
+                    ),
+                  );
+                },
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.ink,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                ),
+                child: Text(
+                  s.edit,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
         Column(
           children: [
             GestureDetector(
@@ -480,6 +518,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           child: ElevatedButton(onPressed: state.logout, child: Text(s.logout)),
         ),
       ],
+      ),
     );
   }
 }
@@ -503,7 +542,7 @@ class _MenuRow extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
         child: Row(
           children: [
             Icon(icon, size: 20, color: AppColors.ink),

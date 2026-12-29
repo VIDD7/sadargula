@@ -10,9 +10,9 @@ class AppStrings {
   // Navigasi bawah (5 tab)
   String get navHome => _id ? 'Beranda' : 'Home';
   String get navHistory => _id ? 'Riwayat' : 'History';
-  String get navSimulate => _id ? 'Simulasikan' : 'Simulate';
+  String get navSimulate => _id ? 'Pindai' : 'Scan';
   String get navInsight => _id ? 'Wawasan' : 'Insight';
-  String get navProfile => _id ? 'Profile' : 'Profile';
+  String get navProfile => _id ? 'Profil' : 'Profile';
 
   // Umum
   String get back => _id ? 'Kembali' : 'Back';
@@ -25,7 +25,7 @@ class AppStrings {
   String get unitSdt => _id ? 'SDT' : 'TSP';
 
   // Beranda
-  String greeting(String name) => _id ? 'Halo, $name' : 'Hi,$name';
+  String greeting(String name) => _id ? 'Halo, $name' : 'Hi, $name';
   String get dailyLimitTitle =>
       _id ? 'Batas Gula Harian (AHA)' : 'Daily Sugar Limit (AHA)';
   String get avoidAddedSugar =>
@@ -59,7 +59,7 @@ class AppStrings {
       : 'Both bottles share the same volume scale for fair visual comparison.';
 
   // Pindai & Simulasi
-  String get scanTitle => _id ? 'PINDAI KOMPOSISI' : 'SCAN COMPOSITION';
+  String get scanTitle => _id ? 'Pindai Kemasan' : 'Scan Label';
   String get drinkNameLabel => _id ? 'Nama minuman' : 'Drink name';
   String get drinkNameHint =>
       _id ? 'Contoh: Susu Cokelat UHT' : 'Example: Chocolate UHT Milk';
@@ -80,18 +80,18 @@ class AppStrings {
       ? 'Foto tidak disimpan; hanya data teks dan angka komposisi yang tercatat.'
       : 'Photos are not stored; only text and numeric composition data are saved.';
 
-  // Hasil Simulasi (urutan: Jalan Santai → Deskripsi → Saran)
+  // Hasil Simulasi (urutan: Aktivitas → Deskripsi → Saran)
   String get resultTitle => _id ? 'Hasil Simulasi' : 'Simulation Result';
   String get walkSectionTitle =>
-      _id ? 'Estimasi Jalan Santai' : 'Casual Walk Estimate';
-  String get descriptionSectionTitle => _id ? 'Deskripsi' : 'Description';
-  String get adviceSectionTitle => _id ? 'Saran' : 'Notes & Advice';
+      _id ? 'Aktivitas Setara' : 'Equivalent Activity';
+  String get descriptionSectionTitle => _id ? 'Rincian Lapisan' : 'Breakdown';
+  String get adviceSectionTitle => _id ? 'Catatan' : 'Notes';
   String get noWaterNote => _id
-      ? 'Tidak tercantum air tambahan pada daftar komposisi.'
-      : 'No added water listed in the ingredients.';
+      ? 'Air tidak tercantum di komposisi.'
+      : 'Water not listed in ingredients.';
   String get energyFootnote => _id
-      ? 'Energi (kkal) bukan zat berwujud sehingga tidak digambarkan sebagai lapisan.'
-      : 'Energy (kcal) is not a physical substance so it is shown as text only.';
+      ? 'Energi (kkal) ditampilkan sebagai angka saja.'
+      : 'Energy (kcal) is shown as text only.';
   String get measuredTag => _id ? 'Terukur' : 'Measured';
   String get estimatedTag => _id ? 'Estimasi' : 'Estimated';
 

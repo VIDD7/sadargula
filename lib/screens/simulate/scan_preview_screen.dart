@@ -77,18 +77,29 @@ class _ScanPreviewScreenState extends State<ScanPreviewScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        leadingWidth: 104,
-        leading: TextButton.icon(
-          onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(Icons.arrow_back_ios_new, size: 15),
-          label: Text(
-            s.back,
-            style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500),
-          ),
-          style: TextButton.styleFrom(
-            foregroundColor: AppColors.ink,
-            alignment: Alignment.centerLeft,
-            padding: const EdgeInsets.only(left: 12),
+        leadingWidth: 60,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: Center(
+            child: Material(
+              color: AppColors.surface,
+              shape: const CircleBorder(
+                side: BorderSide(color: Color(0xFFE3E7EE)),
+              ),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: () => Navigator.of(context).pop(),
+                child: const SizedBox(
+                  width: 38,
+                  height: 38,
+                  child: Icon(
+                    Icons.arrow_back_ios_new_rounded,
+                    size: 16,
+                    color: AppColors.ink,
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
         title: Text(s.previewTitle),
@@ -109,43 +120,40 @@ class _ScanPreviewScreenState extends State<ScanPreviewScreen> {
                       width: double.infinity,
                       fit: BoxFit.cover,
                     ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            widget.scanStatusNote ??
-                                (isId
-                                    ? 'Pratinjau foto sementara (tidak disimpan ke riwayat). Periksa hasil bacaan atau ketuk Edit untuk menyesuaikan.'
-                                    : 'Temporary photo preview (not saved to history). Review extracted values or tap Edit to adjust.'),
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              color: AppColors.textSecondary,
-                              height: 1.4,
-                            ),
-                          ),
-                          if (widget.parseWarnings.isNotEmpty) ...[
-                            const SizedBox(height: 6),
+                    if (widget.parseWarnings.isNotEmpty ||
+                        widget.scanStatusNote != null)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (widget.scanStatusNote != null)
+                              Text(
+                                widget.scanStatusNote!,
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  color: AppColors.textSecondary,
+                                  height: 1.4,
+                                ),
+                              ),
                             for (final warn in widget.parseWarnings)
                               Padding(
                                 padding: const EdgeInsets.only(top: 2),
                                 child: Text(
                                   '• $warn',
                                   style: const TextStyle(
-                                    fontSize: 11,
+                                    fontSize: 11.5,
                                     color: Color(0xFF9A3412),
                                     height: 1.35,
                                   ),
                                 ),
                               ),
                           ],
-                        ],
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
@@ -168,10 +176,10 @@ class _ScanPreviewScreenState extends State<ScanPreviewScreen> {
                     const SizedBox(height: 4),
                     Text(
                       isId
-                          ? 'Periksa angka hasil bacaan sebelum disimulasikan.'
-                          : 'Review the detected values before simulating.',
+                          ? 'Ketuk Edit bila ada angka yang perlu disesuaikan.'
+                          : 'Tap Edit if any number needs adjustment.',
                       style: const TextStyle(
-                        fontSize: 12.5,
+                        fontSize: 12,
                         color: AppColors.textSecondary,
                       ),
                     ),

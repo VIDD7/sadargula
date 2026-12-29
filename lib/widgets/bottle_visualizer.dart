@@ -23,21 +23,21 @@ class BottleVisualizer extends StatelessWidget {
     required this.drink,
     required this.lang,
     this.scaleMaxMl,
-    this.width = 290,
-    this.height = 240,
+    this.width = 270,
+    this.height = 208,
     this.showCallouts = true,
     this.showScaleLabel = true,
     this.showLegend = true,
   });
 
-  Color _swatchColor(BottleLayerKey key) {
-    switch (key) {
+  Color _swatchColor(BottleLayer layer) {
+    switch (layer.key) {
       case BottleLayerKey.sodiumNacl:
         return AppColors.sodiumFill;
       case BottleLayerKey.sugar:
         return AppColors.sugarFill;
       case BottleLayerKey.explicitSolid:
-        return const Color(0xFF7A5A48);
+        return BottlePainter.solidColorForLabel(layer.labelId);
       case BottleLayerKey.waterEst:
         return AppColors.waterFill;
       case BottleLayerKey.satFat:
@@ -86,9 +86,12 @@ class BottleVisualizer extends StatelessWidget {
                       width: 10,
                       height: 10,
                       decoration: BoxDecoration(
-                        color: _swatchColor(layer.key),
-                        borderRadius: BorderRadius.circular(2),
-                        border: Border.all(color: AppColors.ink, width: 0.8),
+                        color: _swatchColor(layer),
+                        borderRadius: BorderRadius.circular(3),
+                        border: Border.all(
+                          color: const Color(0xFF2E3846).withValues(alpha: 0.35),
+                          width: 0.8,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 4),

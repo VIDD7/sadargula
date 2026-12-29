@@ -64,6 +64,17 @@ def _isolate_nutrition_block(raw_text: str) -> str:
     return text
 
 
+def _detect_solid_food_serving(text: str) -> bool:
+    """Mendeteksi takaran saji bersatuan gram (ciri kemasan makanan padat seperti snack/biskuit)."""
+    return bool(
+        re.search(
+            r"(?:takaran\s*saji|serving\s*size)[^\n]{0,40}?\d+(?:[.,]\d+)?\s*(?:g|gr|gram)\b",
+            text,
+            re.IGNORECASE,
+        )
+    )
+
+
 def _extract_serving_ml(text: str) -> Optional[float]:
     labeled = re.search(
         r"(?:takaran\s*saji|serving\s*size)[^\n]{0,45}?(\d+(?:[.,]\d+)?)\s*(ml|l|liter)\b",
@@ -368,19 +379,28 @@ def parse_nutrition_text(
 
             parser_method = "yolo_hybrid_llm" if used_yolo_crop else "hybrid_llm"
 
+    is_solid_food = serving_ml is None and (
+        _detect_solid_food_serving(nutrition_source)
+        or _detect_solid_food_serving(clean_raw)
+    )
+
     warnings: List[str] = []
-    if serving_ml is None:
-        warnings.append("Takaran saji (mL) tidak terdeteksi; silakan isi manual di Preview.")
+    if is_solid_food:
+        warnings.append(
+            "Takaran saji bersatuan gram (kemungkinan makanan padat). SadarGula dirancang untuk minuman kemasan (mL)."
+        )
+    elif serving_ml is None:
+        warnings.append("Takaran saji (mL) belum terbaca; isi lewat Edit.")
     if energy_kcal is None:
-        warnings.append("Energi (kkal) tidak terdeteksi; diisi sementara 0.")
+        warnings.append("Energi belum terbaca (sementara 0).")
     if sugar_g is None:
-        warnings.append("Gula (g) tidak terdeteksi; diisi sementara 0.")
+        warnings.append("Gula belum terbaca (sementara 0).")
     if sat_fat_g is None:
-        warnings.append("Lemak jenuh (g) tidak terdeteksi; diisi sementara 0.")
+        warnings.append("Lemak jenuh belum terbaca (sementara 0).")
     if sodium_mg is None:
-        warnings.append("Natrium (mg) tidak terdeteksi; diisi sementara 0.")
+        warnings.append("Natrium belum terbaca (sementara 0).")
     if not ingredients:
-        warnings.append("Daftar komposisi tidak terdeteksi.")
+        warnings.append("Komposisi belum terbaca.")
 
     explicit_items = _extract_explicit_ingredients(ingredients)
     has_water, water_rank = _detect_water_rank(ingredients)

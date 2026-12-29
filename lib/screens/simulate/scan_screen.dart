@@ -311,22 +311,6 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       );
     }
 
-    final detectedParts = <String>[];
-    if (ocr.detectedNutritionBox) {
-      detectedParts.add(isId ? 'Tabel Gizi' : 'Nutrition Table');
-    }
-    if (ocr.detectedIngredientsBox) {
-      detectedParts.add(isId ? 'Komposisi' : 'Ingredients');
-    }
-
-    final statusNote = detectedParts.isNotEmpty
-        ? (isId
-              ? 'YOLO11n mendeteksi: ${detectedParts.join(' & ')} (${ocr.inferenceMs} ms). Periksa angka sebelum simulasi.'
-              : 'YOLO11n detected: ${detectedParts.join(' & ')} (${ocr.inferenceMs} ms). Review values before simulating.')
-        : (isId
-              ? 'Dibaca lewat OCR gambar penuh. Periksa angka sebelum simulasi.'
-              : 'Read via full-image OCR. Review values before simulating.');
-
     try {
       final parsed = await state.parseNutritionText(
         rawText: ocr.rawText,
@@ -348,17 +332,17 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
           createdAt: DateTime.now(),
         ),
         warnings: parsed.warnings,
-        statusNote: statusNote,
+        statusNote: null,
       );
-    } on ApiException catch (e) {
+    } on ApiException catch (_) {
       return (
         draft: emptyFallback,
         warnings: [
           isId
-              ? 'Teks OCR terbaca, tetapi parser backend belum terjangkau (${e.message}). Gunakan tombol Edit untuk mengisi angka.'
-              : 'OCR text extracted, but backend parser is unreachable (${e.message}). Tap Edit to enter values.',
+              ? 'Koneksi ke server terputus. Isi angka label lewat tombol Edit.'
+              : 'Unable to reach server. Enter label values via Edit.',
         ],
-        statusNote: statusNote,
+        statusNote: null,
       );
     } catch (e) {
       debugPrint('[PARSE NUTRITION ERROR] $e');
@@ -366,10 +350,10 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
         draft: emptyFallback,
         warnings: [
           isId
-              ? 'Terjadi kendala saat memproses teks label. Silakan lengkapi angka melalui tombol Edit.'
-              : 'Unable to parse nutrition text. Please adjust values via Edit.',
+              ? 'Label belum terbaca sempurna. Lengkapi angka lewat tombol Edit.'
+              : 'Could not read all values. Complete them via Edit.',
         ],
-        statusNote: statusNote,
+        statusNote: null,
       );
     }
   }
@@ -607,9 +591,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    isId
-                        ? 'Mendeteksi label & membaca teks OCR...'
-                        : 'Detecting label & reading OCR text...',
+                    isId ? 'Membaca label...' : 'Reading label...',
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       fontSize: 13,

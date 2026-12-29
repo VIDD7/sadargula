@@ -153,5 +153,22 @@ class NutritionParserTests(unittest.TestCase):
         self.assertTrue(result.has_water_in_ingredients)
 
 
+    def test_solid_food_sukro_triggers_domain_warning(self):
+        """Kemasan makanan padat (takaran saji gram, bukan mL) harus memberi peringatan domain."""
+        ocr_text = """
+        INFORMASI NILAI GIZI
+        Takaran Saji: 20 g
+        Energi Total 110 kkal
+        Lemak Jenuh 2 g
+        Gula 2 g
+        Garam (Natrium) 140 mg
+        """
+        result = parse_nutrition_text(
+            nutrition_text=ocr_text, drink_name="Kacang Sukro", use_llm=False
+        )
+        self.assertIsNone(result.serving_size_ml)
+        self.assertTrue(any("makanan padat" in w.lower() for w in result.warnings))
+
+
 if __name__ == "__main__":
     unittest.main()
