@@ -1,4 +1,5 @@
 import '../models/user_profile.dart';
+import '../services/api_service.dart';
 import '../services/auth_service.dart';
 import '../services/firestore_service.dart';
 
@@ -19,12 +20,17 @@ class AuthSessionResult {
 }
 
 class AuthRepository {
-  AuthRepository({AuthService? authService, FirestoreService? firestoreService})
-    : _authService = authService ?? AuthService(),
-      _firestoreService = firestoreService ?? FirestoreService();
+  AuthRepository({
+    AuthService? authService,
+    FirestoreService? firestoreService,
+    ApiService? apiService,
+  }) : _authService = authService ?? AuthService(),
+       _firestoreService = firestoreService ?? FirestoreService(),
+       _apiService = apiService ?? ApiService();
 
   final AuthService _authService;
   final FirestoreService _firestoreService;
+  final ApiService _apiService;
 
   bool get hasActiveSession => _authService.currentUser != null;
   String? get currentUid => _authService.currentUser?.uid;
@@ -222,8 +228,24 @@ class AuthRepository {
   Future<void> sendPasswordReset({
     required String email,
     AppLanguage language = AppLanguage.id,
-  }) {
-    return _authService.sendPasswordResetEmail(
+  }) async {
+    try {
+      await _apiService.sendPasswordResetEmail(
+        email: email,
+        language: language,
+      );
+      return;
+    } on ApiException catch (e) {
+      // Cooldown atau validasi email langsung diteruskan agar pesan tetap jelas.
+      if (e.statusCode == 429 || e.statusCode == 422) {
+        throw AuthException('password-reset-failed', e.message);
+      }
+      // Jika backend lokal mati atau SMTP belum dikonfigurasi, fallback ke Firebase bawaan.
+    } catch (_) {
+      // Fallback aman ke Firebase bawaan.
+    }
+
+    await _authService.sendPasswordResetEmail(
       email: email,
       language: language,
     );

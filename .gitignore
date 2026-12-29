@@ -58,6 +58,8 @@ backend_api/app/__pycache__/
 # Local secrets
 .env
 backend_api/.env
+backend_api/serviceAccountKey.json
+backend_api/*firebase-adminsdk*.json
 
 # ML Training datasets, images, & model weights (jaga repo tetap ringan)
 ml_training/raw_samples/**/*.jpg

@@ -58,6 +58,7 @@ class AuthService {
     AppLanguage language = AppLanguage.id,
   }) async {
     try {
+      await _auth.setLanguageCode(language == AppLanguage.id ? 'id' : 'en');
       await _auth.sendPasswordResetEmail(email: email.trim());
     } on FirebaseAuthException catch (e) {
       throw AuthException(e.code, _mapAuthError(e.code, language));
@@ -86,6 +87,7 @@ class AuthService {
         email: currentEmail,
         password: currentPassword,
       );
+      await _auth.setLanguageCode(language == AppLanguage.id ? 'id' : 'en');
       await user.reauthenticateWithCredential(credential);
       await user.verifyBeforeUpdateEmail(newEmail.trim());
     } on FirebaseAuthException catch (e) {

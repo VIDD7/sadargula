@@ -213,6 +213,21 @@ class ApiService {
     );
   }
 
+  /// Meminta server mengirim email reset kata sandi bertema SadarGula (`POST /auth/send-password-reset`).
+  Future<void> sendPasswordResetEmail({
+    required String email,
+    required AppLanguage language,
+  }) async {
+    await _postJson(
+      path: '/auth/send-password-reset',
+      body: <String, dynamic>{
+        'email': email.trim(),
+        'language': language.name,
+      },
+      timeout: const Duration(seconds: 15),
+    );
+  }
+
   /// Mencocokkan OTP 6 digit ke server (`POST /auth/verify-code`).
   Future<VerifyCodeResult> verifyEmailCode({
     required String email,

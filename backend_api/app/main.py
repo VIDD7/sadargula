@@ -3,11 +3,17 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.chat_service import generate_chat_reply
 from app.config import settings
 from app.parser import parse_nutrition_text
+from app.password_reset_service import (
+    PasswordResetError,
+    send_themed_password_reset_email,
+)
 from app.schemas import (
     ChatRequest,
     ChatResponse,
     ParseNutritionRequest,
     ParseNutritionResponse,
+    PasswordResetRequest,
+    PasswordResetResponse,
     SendVerificationRequest,
     SendVerificationResponse,
     VerifyCodeRequest,
@@ -52,6 +58,7 @@ def health_check():
         "env": settings.app_env,
         "llm_configured": settings.is_llm_configured,
         "email_configured": settings.is_email_configured,
+        "password_reset_email_configured": settings.is_password_reset_email_configured,
     }
 
 
@@ -102,3 +109,15 @@ def auth_verify_code(payload: VerifyCodeRequest):
         code=payload.code,
         lang=payload.language,
     )
+
+
+@app.post("/auth/send-password-reset", response_model=PasswordResetResponse)
+def auth_send_password_reset(payload: PasswordResetRequest):
+    """Membuat link reset Firebase resmi lalu mengirim email HTML minimalis bertema SadarGula."""
+    try:
+        return send_themed_password_reset_email(
+            email=payload.email,
+            lang=payload.language,
+        )
+    except PasswordResetError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc

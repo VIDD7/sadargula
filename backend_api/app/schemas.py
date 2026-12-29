@@ -165,3 +165,25 @@ class VerifyCodeResponse(BaseModel):
     message: str
     remaining_attempts: Optional[int] = None
 
+
+class PasswordResetRequest(BaseModel):
+    """Data yang dikirim Flutter untuk meminta email reset kata sandi bertema SadarGula."""
+    email: str = Field(..., min_length=5, max_length=254)
+    language: str = Field(default="id", pattern="^(id|en)$")
+
+    @field_validator("email")
+    @classmethod
+    def normalize_and_validate_email(cls, value: str) -> str:
+        cleaned = value.strip().lower()
+        if not _EMAIL_PATTERN.match(cleaned):
+            raise ValueError("Format email tidak valid.")
+        return cleaned
+
+
+class PasswordResetResponse(BaseModel):
+    """Konfirmasi pengiriman email reset kata sandi (tautan tidak pernah dikembalikan ke client)."""
+    email: str
+    sent: bool
+    mode: str = Field(description="smtp_html")
+    message: str
+

@@ -1,0 +1,126 @@
+import html
+from typing import Tuple
+
+
+def build_password_reset_email(
+    *,
+    recipient_email: str,
+    reset_link: str,
+    lang: str = "id",
+) -> Tuple[str, str, str]:
+    """Membuat (subject, plain_text, html_body) untuk email reset kata sandi.
+
+    Desain sengaja minimalis dan selaras dengan tema SadarGula:
+    kanvas #F2F5FA, kartu putih radius 22px (#FFFFFF, border #E2E8F0),
+    dan satu tombol pil utama (#18181B) tanpa dekorasi berlebihan.
+    """
+    is_en = lang == "en"
+    safe_email = html.escape(recipient_email, quote=True)
+    safe_link = html.escape(reset_link, quote=True)
+
+    if is_en:
+        subject = "Reset your SadarGula password"
+        heading = "Reset your password"
+        intro = (
+            f"We received a request to reset the password for your SadarGula account "
+            f"associated with <strong>{safe_email}</strong>."
+        )
+        cta_label = "Reset Password"
+        fallback_note = (
+            "If the button does not work, copy and open this link in your browser:"
+        )
+        ignore_note = (
+            "If you did not request a password reset, you can safely ignore this email."
+        )
+        tagline = "See Clearly, Drink Wisely."
+        plain_text = (
+            "SadarGula\n\n"
+            f"We received a request to reset the password for your SadarGula account ({recipient_email}).\n\n"
+            f"Open this link to set a new password:\n{reset_link}\n\n"
+            "If you did not request a password reset, you can safely ignore this email.\n\n"
+            f"— SadarGula ({tagline})"
+        )
+    else:
+        subject = "Atur ulang kata sandi SadarGula"
+        heading = "Atur ulang kata sandi"
+        intro = (
+            f"Kami menerima permintaan untuk mengatur ulang kata sandi akun SadarGula "
+            f"untuk <strong>{safe_email}</strong>."
+        )
+        cta_label = "Atur Ulang Kata Sandi"
+        fallback_note = (
+            "Jika tombol tidak berfungsi, salin dan buka tautan berikut di browser:"
+        )
+        ignore_note = (
+            "Jika kamu tidak meminta pengaturan ulang kata sandi, abaikan email ini."
+        )
+        tagline = "Lihat Jelas, Minum Bijak."
+        plain_text = (
+            "SadarGula\n\n"
+            f"Kami menerima permintaan untuk mengatur ulang kata sandi akun SadarGula untuk {recipient_email}.\n\n"
+            f"Buka tautan berikut untuk membuat kata sandi baru:\n{reset_link}\n\n"
+            "Jika kamu tidak meminta pengaturan ulang kata sandi, abaikan email ini.\n\n"
+            f"— SadarGula ({tagline})"
+        )
+
+    html_body = f"""<!DOCTYPE html>
+<html lang="{'en' if is_en else 'id'}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{html.escape(subject)}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#F2F5FA;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Plus Jakarta Sans',Helvetica,Arial,sans-serif;color:#18181B;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#F2F5FA;padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:480px;background-color:#FFFFFF;border:1px solid #E2E8F0;border-radius:22px;">
+          <tr>
+            <td style="padding:28px 28px 20px 28px;border-bottom:1px solid #F1F5F9;">
+              <span style="display:inline-block;font-size:16px;font-weight:700;letter-spacing:-0.3px;color:#18181B;">SadarGula</span>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px 28px 24px 28px;">
+              <h1 style="margin:0 0 12px 0;font-size:20px;line-height:28px;font-weight:700;letter-spacing:-0.3px;color:#18181B;">
+                {html.escape(heading)}
+              </h1>
+              <p style="margin:0 0 24px 0;font-size:14px;line-height:22px;color:#475569;">
+                {intro}
+              </p>
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 24px 0;">
+                <tr>
+                  <td align="center" style="border-radius:999px;background-color:#18181B;">
+                    <a href="{safe_link}" target="_blank" rel="noopener noreferrer"
+                       style="display:inline-block;padding:13px 26px;font-size:14px;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:999px;">
+                      {html.escape(cta_label)}
+                    </a>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:0 0 8px 0;font-size:12px;line-height:18px;color:#64748B;">
+                {html.escape(fallback_note)}
+              </p>
+              <p style="margin:0 0 20px 0;padding:12px 14px;background-color:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;font-size:12px;line-height:18px;word-break:break-all;color:#334155;">
+                <a href="{safe_link}" target="_blank" rel="noopener noreferrer" style="color:#18181B;text-decoration:underline;">{safe_link}</a>
+              </p>
+              <p style="margin:0;font-size:12px;line-height:18px;color:#64748B;">
+                {html.escape(ignore_note)}
+              </p>
+            </td>
+          </tr>
+        </table>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:480px;">
+          <tr>
+            <td align="center" style="padding:18px 12px 0 12px;font-size:12px;line-height:18px;color:#94A3B8;">
+              SadarGula &middot; {html.escape(tagline)}
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+"""
+    return subject, plain_text, html_body
