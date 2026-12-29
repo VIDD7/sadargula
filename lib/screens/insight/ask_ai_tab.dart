@@ -538,17 +538,19 @@ class _ChatWelcomeView extends StatelessWidget {
     final drinkName = activeDrinkName?.trim() ?? '';
     if (isId) {
       return [
-        if (drinkName.isNotEmpty) 'Jelaskan kandungan gula di $drinkName',
-        'Berapa batas gula harian saya menurut AHA?',
-        'Apa beda total gula dan gula tambahan di label?',
-        'Apa saja nama lain gula tersembunyi di komposisi?',
+        'Berapa batas gula harian saya?',
+        if (drinkName.isNotEmpty)
+          'Jelaskan kandungan gula di $drinkName'
+        else
+          'Bagaimana cara membaca kadar gula di label?',
       ];
     }
     return [
-      if (drinkName.isNotEmpty) 'Explain the sugar content in $drinkName',
-      'What is my daily AHA added sugar limit?',
-      'Total sugar vs added sugar on labels?',
-      'What are hidden names for added sugar?',
+      'What is my daily sugar limit?',
+      if (drinkName.isNotEmpty)
+        'Explain the sugar content in $drinkName'
+      else
+        'How do I read sugar on a nutrition label?',
     ];
   }
 
