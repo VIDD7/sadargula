@@ -65,7 +65,7 @@ class AppBottomNav extends StatelessWidget {
                     selected: currentIndex == 2,
                     label: strings.navSimulate,
                     child: Material(
-                      color: AppColors.ink,
+                      color: AppColors.primary,
                       shape: const CircleBorder(),
                       child: InkWell(
                         customBorder: const CircleBorder(),
@@ -77,7 +77,9 @@ class AppBottomNav extends StatelessWidget {
                             shape: BoxShape.circle,
                             border: currentIndex == 2
                                 ? Border.all(
-                                    color: AppColors.ink.withValues(alpha: 0.25),
+                                    color: AppColors.primary.withValues(
+                                      alpha: 0.28,
+                                    ),
                                     width: 3,
                                   )
                                 : null,
@@ -136,7 +138,7 @@ class _NavTabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.ink : const Color(0xFF94A3B8);
+    final color = selected ? AppColors.primary : const Color(0xFF94A3B8);
 
     return Semantics(
       button: true,

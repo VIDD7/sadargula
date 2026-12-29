@@ -43,11 +43,11 @@ class ArticlesTab extends StatelessWidget {
                       children: [
                         Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 9,
-                            vertical: 3.5,
+                            horizontal: 10,
+                            vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.accentSoft,
+                            color: AppColors.primary,
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Text(
@@ -55,7 +55,7 @@ class ArticlesTab extends StatelessWidget {
                             style: const TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.ink,
+                              color: AppColors.surface,
                             ),
                           ),
                         ),

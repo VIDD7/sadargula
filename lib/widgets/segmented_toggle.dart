@@ -84,7 +84,7 @@ class _SegmentButton extends StatelessWidget {
           vertical: compact ? 5.5 : 8.5,
         ),
         decoration: BoxDecoration(
-          color: selected ? AppColors.ink : Colors.transparent,
+          color: selected ? AppColors.primary : Colors.transparent,
           borderRadius: BorderRadius.circular(999),
         ),
         alignment: Alignment.center,

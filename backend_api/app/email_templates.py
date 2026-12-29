@@ -12,7 +12,7 @@ def build_password_reset_email(
 
     Desain sengaja minimalis dan selaras dengan tema Sadar Gula:
     kanvas #F2F5FA, kartu putih radius 22px (#FFFFFF, border #E2E8F0),
-    dan satu tombol pil utama (#18181B) tanpa dekorasi berlebihan.
+    dan satu tombol pil utama (#0F5247) tanpa dekorasi berlebihan.
     """
     is_en = lang == "en"
     safe_email = html.escape(recipient_email, quote=True)
@@ -77,7 +77,7 @@ def build_password_reset_email(
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:480px;background-color:#FFFFFF;border:1px solid #E2E8F0;border-radius:22px;">
           <tr>
             <td style="padding:28px 28px 20px 28px;border-bottom:1px solid #F1F5F9;">
-              <span style="display:inline-block;font-size:16px;font-weight:700;letter-spacing:-0.3px;color:#18181B;">Sadar Gula</span>
+              <span style="display:inline-block;font-size:16px;font-weight:700;letter-spacing:-0.3px;color:#0F5247;">Sadar Gula</span>
             </td>
           </tr>
           <tr>
@@ -90,7 +90,7 @@ def build_password_reset_email(
               </p>
               <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 24px 0;">
                 <tr>
-                  <td align="center" style="border-radius:999px;background-color:#18181B;">
+                  <td align="center" style="border-radius:999px;background-color:#0F5247;">
                     <a href="{safe_link}" target="_blank" rel="noopener noreferrer"
                        style="display:inline-block;padding:13px 26px;font-size:14px;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:999px;">
                       {html.escape(cta_label)}
@@ -179,7 +179,7 @@ def build_verification_otp_email(
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:480px;background-color:#FFFFFF;border:1px solid #E2E8F0;border-radius:22px;">
           <tr>
             <td style="padding:28px 28px 20px 28px;border-bottom:1px solid #F1F5F9;">
-              <span style="display:inline-block;font-size:16px;font-weight:700;letter-spacing:-0.3px;color:#18181B;">Sadar Gula</span>
+              <span style="display:inline-block;font-size:16px;font-weight:700;letter-spacing:-0.3px;color:#0F5247;">Sadar Gula</span>
             </td>
           </tr>
           <tr>

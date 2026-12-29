@@ -19,7 +19,7 @@ class TestEmailTemplates(unittest.TestCase):
         self.assertEqual(subject, 'Atur ulang kata sandi Sadar Gula')
         self.assertIn('Sadar Gula', html_body)
         self.assertIn('#F2F5FA', html_body)
-        self.assertIn('#18181B', html_body)
+        self.assertIn('#0F5247', html_body)
         self.assertIn('border-radius:22px', html_body)
         self.assertIn('Atur Ulang Kata Sandi', html_body)
         # Pastikan tidak ada XSS/raw script tag yang lolos ke HTML

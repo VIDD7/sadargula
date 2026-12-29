@@ -296,7 +296,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     child: CircleAvatar(
                       radius: 44,
-                      backgroundColor: AppColors.periwinkle,
+                      backgroundColor: AppColors.primary,
                       backgroundImage: avatarImage,
                       child: avatarImage == null
                           ? Text(
@@ -304,7 +304,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               style: const TextStyle(
                                 fontSize: 28,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.ink,
+                                color: AppColors.surface,
                               ),
                             )
                           : null,
@@ -335,12 +335,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       width: 30,
                       height: 30,
                       decoration: BoxDecoration(
-                        color: AppColors.surface,
+                        color: AppColors.primary,
                         shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.border, width: 1),
+                        border: Border.all(color: AppColors.surface, width: 2),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.08),
+                            color: Colors.black.withValues(alpha: 0.12),
                             blurRadius: 6,
                             offset: const Offset(0, 2),
                           ),
@@ -348,8 +348,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                       child: const Icon(
                         Icons.camera_alt_outlined,
-                        size: 15,
-                        color: AppColors.ink,
+                        size: 14,
+                        color: AppColors.surface,
                       ),
                     ),
                   ),
@@ -433,6 +433,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 icon: Icons.mark_email_read_outlined,
                 label: s.menuVerifyEmail,
                 trailingText: user.emailVerified ? s.verified : s.unverified,
+                trailingHighlight: user.emailVerified,
                 onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -473,13 +474,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       width: 34,
                       height: 34,
                       decoration: const BoxDecoration(
-                        color: AppColors.background,
+                        color: AppColors.primary,
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
                         Icons.language_rounded,
-                        size: 18,
-                        color: AppColors.ink,
+                        size: 17,
+                        color: AppColors.surface,
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -517,13 +518,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       width: 34,
                       height: 34,
                       decoration: const BoxDecoration(
-                        color: AppColors.background,
+                        color: AppColors.primary,
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
                         Icons.straighten_rounded,
-                        size: 18,
-                        color: AppColors.ink,
+                        size: 17,
+                        color: AppColors.surface,
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -569,12 +570,14 @@ class _MenuRow extends StatelessWidget {
   final IconData icon;
   final String label;
   final String? trailingText;
+  final bool trailingHighlight;
   final VoidCallback onTap;
 
   const _MenuRow({
     required this.icon,
     required this.label,
     this.trailingText,
+    this.trailingHighlight = false,
     required this.onTap,
   });
 
@@ -590,10 +593,10 @@ class _MenuRow extends StatelessWidget {
               width: 34,
               height: 34,
               decoration: const BoxDecoration(
-                color: AppColors.background,
+                color: AppColors.primary,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 18, color: AppColors.ink),
+              child: Icon(icon, size: 17, color: AppColors.surface),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -609,9 +612,14 @@ class _MenuRow extends StatelessWidget {
             if (trailingText != null) ...[
               Text(
                 trailingText!,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
-                  color: AppColors.textSecondary,
+                  fontWeight: trailingHighlight
+                      ? FontWeight.w600
+                      : FontWeight.w400,
+                  color: trailingHighlight
+                      ? AppColors.primary
+                      : AppColors.textSecondary,
                 ),
               ),
               const SizedBox(width: 6),

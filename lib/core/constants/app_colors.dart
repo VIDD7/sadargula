@@ -3,21 +3,25 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
-  // Token utama sesuai referensi desain SadarGula
-  static const Color background = Color(0xFFF2F5FA);
+  // Warna utama solid Sadar Gula (Solid Emerald Teal) agar hidup, tegas, & konsisten
+  static const Color primary = Color(0xFF0F5247);
+  static const Color primarySoft = Color(0xFFE6F0EE);
+
+  // Token netral bersih untuk kanvas, kartu, dan tipografi
+  static const Color background = Color(0xFFF4F6F8);
   static const Color surface = Color(0xFFFFFFFF);
   static const Color soft = Color(0xFFF8FAFC);
-  static const Color ink = Color(0xFF18181B);
+  static const Color ink = Color(0xFF111827);
   static const Color textSecondary = Color(0xFF64748B);
   static const Color border = Color(0xFFE2E8F0);
-  static const Color segmentTrack = Color(0xFFEDF2F7);
+  static const Color segmentTrack = Color(0xFFEBF0F4);
 
-  // Satu warna aksen netral lembut agar seluruh layar konsisten & tenang
-  static const Color accentSoft = Color(0xFFEEF2F7);
-  static const Color periwinkle = accentSoft;
+  // Alias aksen diselaraskan ke satu warna solid/lembut yang konsisten
+  static const Color accentSoft = primarySoft;
+  static const Color periwinkle = primarySoft;
   static const Color blush = soft;
-  static const Color mint = accentSoft;
-  static const Color butter = accentSoft;
+  static const Color mint = primarySoft;
+  static const Color butter = primarySoft;
 
   // Warna lapisan simulasi botol (Material Registry)
   static const Color sodiumFill = Color(0xFFB1C7DF);

@@ -134,8 +134,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(999),
                           borderSide: const BorderSide(
-                            color: AppColors.ink,
-                            width: 1.3,
+                            color: AppColors.primary,
+                            width: 1.4,
                           ),
                         ),
                       ),
@@ -275,12 +275,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                                         Container(
                                                           padding:
                                                               const EdgeInsets.symmetric(
-                                                                horizontal: 8,
-                                                                vertical: 2,
+                                                                horizontal: 9,
+                                                                vertical: 2.5,
                                                               ),
                                                           decoration: BoxDecoration(
                                                             color: AppColors
-                                                                .periwinkle,
+                                                                .primary,
                                                             borderRadius:
                                                                 BorderRadius.circular(
                                                                   999,
@@ -298,9 +298,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                                                   fontWeight:
                                                                       FontWeight
                                                                           .w700,
-                                                                  color:
-                                                                      AppColors
-                                                                          .ink,
+                                                                  color: AppColors
+                                                                      .surface,
                                                                 ),
                                                           ),
                                                         ),
@@ -343,7 +342,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                                         fontSize: 14,
                                                         fontWeight:
                                                             FontWeight.w700,
-                                                        color: AppColors.ink,
+                                                        color:
+                                                            AppColors.primary,
                                                       ),
                                                     ),
                                                     Text(

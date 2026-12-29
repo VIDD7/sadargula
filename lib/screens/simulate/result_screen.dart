@@ -182,7 +182,7 @@ class ResultScreen extends StatelessWidget {
                                 vertical: 5,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.butter,
+                                color: AppColors.primary,
                                 borderRadius: BorderRadius.circular(999),
                               ),
                               child: Text(
@@ -190,7 +190,7 @@ class ResultScreen extends StatelessWidget {
                                 style: const TextStyle(
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.ink,
+                                  color: AppColors.surface,
                                 ),
                               ),
                             )
@@ -203,7 +203,7 @@ class ResultScreen extends StatelessWidget {
                                   style: const TextStyle(
                                     fontSize: 20,
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.ink,
+                                    color: AppColors.primary,
                                     height: 1.0,
                                   ),
                                 ),
@@ -275,13 +275,12 @@ class ResultScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
 
-                  // 3. Urutan 1: Aktivitas Jalan Santai (Pastel Periwinkle)
+                  // 3. Urutan 1: Aktivitas Jalan Santai (Solid Emerald Teal)
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: AppColors.periwinkle.withValues(alpha: 0.52),
+                      color: AppColors.primary,
                       borderRadius: BorderRadius.circular(22),
-                      border: Border.all(color: AppColors.border),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -293,7 +292,7 @@ class ResultScreen extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.ink,
+                            color: AppColors.surface,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -301,9 +300,9 @@ class ResultScreen extends StatelessWidget {
                           isId
                               ? 'Perkiraan dengan berat ${_fmtNum(walk.usedWeightKg, state.lang)} kg untuk energi gula ${_fmtNum(drink.sugarG * 4, state.lang, decimals: 0)} kkal.'
                               : 'Estimate at ${_fmtNum(walk.usedWeightKg, state.lang)} kg for ${_fmtNum(drink.sugarG * 4, state.lang, decimals: 0)} kcal of sugar energy.',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: AppColors.textSecondary,
+                            color: AppColors.surface.withValues(alpha: 0.88),
                           ),
                         ),
                       ],
@@ -435,13 +434,15 @@ class ResultScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
 
-                  // 5. Urutan 3: Saran (Pastel Mint di Paling Bawah)
+                  // 5. Urutan 3: Saran (Selaras Warna Utama)
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: AppColors.mint.withValues(alpha: 0.48),
+                      color: AppColors.primarySoft,
                       borderRadius: BorderRadius.circular(22),
-                      border: Border.all(color: AppColors.border),
+                      border: Border.all(
+                        color: AppColors.primary.withValues(alpha: 0.22),
+                      ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -451,7 +452,7 @@ class ResultScreen extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.ink,
+                            color: AppColors.primary,
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -466,7 +467,7 @@ class ResultScreen extends StatelessWidget {
                                   style: TextStyle(
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.ink,
+                                    color: AppColors.primary,
                                   ),
                                 ),
                                 Expanded(

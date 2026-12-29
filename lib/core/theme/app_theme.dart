@@ -10,7 +10,7 @@ class AppTheme {
       useMaterial3: true,
       scaffoldBackgroundColor: AppColors.background,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: AppColors.ink,
+        seedColor: AppColors.primary,
         surface: AppColors.surface,
       ),
       appBarTheme: const AppBarTheme(
@@ -57,12 +57,12 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.ink, width: 1.3),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.ink,
+          backgroundColor: AppColors.primary,
           foregroundColor: AppColors.surface,
           elevation: 0,
           minimumSize: const Size(0, 48),

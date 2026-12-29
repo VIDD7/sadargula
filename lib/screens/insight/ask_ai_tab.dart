@@ -244,7 +244,7 @@ class _AskAiTabState extends State<AskAiTab> {
                                   ),
                                   decoration: BoxDecoration(
                                     color: isUser
-                                        ? AppColors.ink
+                                        ? AppColors.primary
                                         : AppColors.background,
                                     borderRadius: BorderRadius.circular(14),
                                     border: isUser
@@ -308,8 +308,8 @@ class _AskAiTabState extends State<AskAiTab> {
                               focusedBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(999),
                                 borderSide: const BorderSide(
-                                  color: AppColors.ink,
-                                  width: 1.3,
+                                  color: AppColors.primary,
+                                  width: 1.4,
                                 ),
                               ),
                             ),
@@ -331,10 +331,9 @@ class _AskAiTabState extends State<AskAiTab> {
                                 )
                               : const Icon(Icons.arrow_upward, size: 19),
                           style: IconButton.styleFrom(
-                            backgroundColor: AppColors.ink,
-                            disabledBackgroundColor: AppColors.ink.withValues(
-                              alpha: 0.45,
-                            ),
+                            backgroundColor: AppColors.primary,
+                            disabledBackgroundColor: AppColors.primary
+                                .withValues(alpha: 0.45),
                             foregroundColor: AppColors.surface,
                             minimumSize: const Size(42, 42),
                           ),
@@ -465,7 +464,7 @@ class _AskAiTabState extends State<AskAiTab> {
                                           dense: true,
                                           selected: isActive,
                                           selectedTileColor:
-                                              AppColors.background,
+                                              AppColors.primarySoft,
                                           shape: RoundedRectangleBorder(
                                             borderRadius: BorderRadius.circular(
                                               10,
@@ -480,7 +479,9 @@ class _AskAiTabState extends State<AskAiTab> {
                                               fontWeight: isActive
                                                   ? FontWeight.w600
                                                   : FontWeight.w400,
-                                              color: AppColors.ink,
+                                              color: isActive
+                                                  ? AppColors.primary
+                                                  : AppColors.ink,
                                             ),
                                           ),
                                           trailing: IconButton(

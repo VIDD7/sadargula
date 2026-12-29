@@ -332,11 +332,11 @@ class CompareTab extends StatelessWidget {
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
+                    horizontal: 14,
+                    vertical: 11,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.butter.withValues(alpha: 0.55),
+                    color: AppColors.primary,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Row(
@@ -344,17 +344,17 @@ class CompareTab extends StatelessWidget {
                     children: [
                       Text(
                         '${s.compareDiffLabel} ${s.sugarLabel.toLowerCase()}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
-                          color: AppColors.textSecondary,
+                          color: AppColors.surface.withValues(alpha: 0.9),
                         ),
                       ),
                       Text(
                         diffText,
                         style: const TextStyle(
-                          fontSize: 13,
+                          fontSize: 13.5,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.ink,
+                          color: AppColors.surface,
                         ),
                       ),
                     ],

@@ -19,14 +19,14 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  // Satu warna monokrom konsisten: putih bersih, border #E2E8F0, aksen #EEF2F7, ink #18181B
+  // Satu warna solid konsisten: Solid Emerald Teal (#0F5247) di atas kanvas putih bersih
   static const Color _surfaceBorder = AppColors.border;
   static const Color _mutedInk = AppColors.textSecondary;
 
   static const _SoftTone _uniformTone = _SoftTone(
     bg: AppColors.surface,
     border: AppColors.border,
-    accent: AppColors.ink,
+    accent: AppColors.primary,
   );
 
   // Default langsung menampilkan kategori "Sedang" agar konteks skala jelas sejak awal
@@ -234,7 +234,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     child: CircleAvatar(
                       radius: 23,
-                      backgroundColor: AppColors.periwinkle,
+                      backgroundColor: AppColors.primary,
                       backgroundImage: avatarImage,
                       child: avatarImage == null
                           ? Text(
@@ -242,7 +242,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               style: const TextStyle(
                                 fontSize: 17,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.ink,
+                                color: AppColors.surface,
                               ),
                             )
                           : null,
@@ -301,31 +301,30 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(height: 16),
 
-          // 2. Info Batas Konsumsi Gula Harian (AHA)
+          // 2. Info Batas Konsumsi Gula Harian (AHA) — banner solid warna utama
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18),
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: AppColors.primary,
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: _surfaceBorder, width: 1.0),
               ),
               child: Text.rich(
                 TextSpan(
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13.5,
-                    color: _mutedInk,
-                    height: 1.3,
+                    color: AppColors.surface.withValues(alpha: 0.9),
+                    height: 1.35,
                   ),
                   children: [
                     if (limitG == null)
                       TextSpan(
                         text: s.avoidAddedSugar,
                         style: const TextStyle(
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.ink,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.surface,
                         ),
                       )
                     else ...[
@@ -341,8 +340,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           lang: state.lang,
                         ),
                         style: const TextStyle(
+                          fontSize: 14.5,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.ink,
+                          color: AppColors.surface,
                         ),
                       ),
                     ],
@@ -412,7 +412,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                               decoration: BoxDecoration(
                                 color: isSelected
-                                    ? AppColors.ink
+                                    ? AppColors.primary
                                     : Colors.transparent,
                                 borderRadius: BorderRadius.circular(12),
                               ),
@@ -458,7 +458,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 12),
 
-                  // Panel detail ringkas satu warna netral
+                  // Panel detail ringkas selaras warna utama
                   AnimatedSwitcher(
                     duration: const Duration(milliseconds: 180),
                     child: Container(
@@ -466,9 +466,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: AppColors.soft,
+                        color: AppColors.primarySoft,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: _surfaceBorder, width: 1.0),
+                        border: Border.all(
+                          color: AppColors.primary.withValues(alpha: 0.22),
+                          width: 1.0,
+                        ),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -489,8 +492,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                 '${selectedTier.rangeGram} · ${selectedTier.rangeSdt}',
                                 style: const TextStyle(
                                   fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.textSecondary,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.primary,
                                 ),
                               ),
                             ],
@@ -500,7 +503,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             selectedTier.note,
                             style: const TextStyle(
                               fontSize: 12.5,
-                              color: AppColors.textSecondary,
+                              color: AppColors.ink,
                               height: 1.48,
                             ),
                           ),
@@ -807,13 +810,13 @@ class _SoftActionCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                width: 34,
-                height: 34,
-                decoration: const BoxDecoration(
-                  color: AppColors.accentSoft,
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: tone.accent,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, size: 17, color: tone.accent),
+                child: Icon(icon, size: 18, color: AppColors.surface),
               ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -888,14 +891,14 @@ class _RecentScanCard extends StatelessWidget {
               Container(
                 width: 44,
                 height: 44,
-                decoration: const BoxDecoration(
-                  color: AppColors.accentSoft,
+                decoration: BoxDecoration(
+                  color: tone.accent,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
+                child: const Icon(
                   Icons.local_drink_outlined,
                   size: 20,
-                  color: tone.accent,
+                  color: AppColors.surface,
                 ),
               ),
               const SizedBox(width: 12),
@@ -937,7 +940,7 @@ class _RecentScanCard extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 14.5,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.ink,
+                      color: AppColors.primary,
                     ),
                   ),
                   if (ahaPercentText != null)
@@ -1006,21 +1009,21 @@ class _ArticleCarouselCard extends StatelessWidget {
                       alignment: Alignment.centerLeft,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 3.5,
+                          horizontal: 10,
+                          vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.accentSoft,
+                          color: tone.accent,
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
                           category,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
-                            color: tone.accent,
+                            color: AppColors.surface,
                           ),
                         ),
                       ),
