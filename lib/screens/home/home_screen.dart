@@ -19,32 +19,15 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  // Palet diselaraskan penuh dengan sistem tema utama Sadar Gula (#F2F5FA + 4 pastel)
+  // Satu warna monokrom konsisten: putih bersih, border #E2E8F0, aksen #EEF2F7, ink #18181B
   static const Color _surfaceBorder = AppColors.border;
   static const Color _mutedInk = AppColors.textSecondary;
 
-  static const List<_SoftTone> _tones = [
-    _SoftTone(
-      bg: AppColors.periwinkle,
-      border: AppColors.border,
-      accent: AppColors.ink,
-    ),
-    _SoftTone(
-      bg: AppColors.mint,
-      border: AppColors.border,
-      accent: AppColors.ink,
-    ),
-    _SoftTone(
-      bg: AppColors.blush,
-      border: AppColors.border,
-      accent: AppColors.ink,
-    ),
-    _SoftTone(
-      bg: AppColors.butter,
-      border: AppColors.border,
-      accent: AppColors.ink,
-    ),
-  ];
+  static const _SoftTone _uniformTone = _SoftTone(
+    bg: AppColors.surface,
+    border: AppColors.border,
+    accent: AppColors.ink,
+  );
 
   // Default langsung menampilkan kategori "Sedang" agar konteks skala jelas sejak awal
   int _selectedTierIndex = 2;
@@ -117,8 +100,6 @@ class _HomeScreenState extends State<HomeScreen> {
           title: 'Bebas gula',
           rangeGram: '0 g',
           rangeSdt: '0 sdt',
-          accent: Color(0xFF16A34A),
-          softBg: AppColors.mint,
           note: 'Tidak mengandung gula per sajian. Tetap cek daftar komposisi jika terdapat pemanis alternatif.',
         ),
         _SugarTier(
@@ -128,8 +109,6 @@ class _HomeScreenState extends State<HomeScreen> {
           title: 'Kadar rendah',
           rangeGram: '≤5 g',
           rangeSdt: '≤1,25 sdt',
-          accent: Color(0xFF2563EB),
-          softBg: AppColors.periwinkle,
           note: 'Tergolong ringan untuk satu sajian minuman. Tetap perhatikan jumlah sajian di kemasan.',
         ),
         _SugarTier(
@@ -139,8 +118,6 @@ class _HomeScreenState extends State<HomeScreen> {
           title: 'Kadar sedang',
           rangeGram: '6–12 g',
           rangeSdt: '1,5–3 sdt',
-          accent: Color(0xFFD97706),
-          softBg: AppColors.butter,
           note: 'Porsi gula menengah per sajian. Jika satu botol berisi lebih dari satu sajian, total gulanya akan berlipat.',
         ),
         _SugarTier(
@@ -150,8 +127,6 @@ class _HomeScreenState extends State<HomeScreen> {
           title: 'Kadar tinggi',
           rangeGram: '13–20 g',
           rangeSdt: '3,25–5 sdt',
-          accent: Color(0xFFEA580C),
-          softBg: Color(0xFFFFEDD5),
           note: 'Tergolong tinggi untuk satu kali minum. Pertimbangkan membandingkan dengan opsi yang lebih ringan.',
         ),
         _SugarTier(
@@ -161,8 +136,6 @@ class _HomeScreenState extends State<HomeScreen> {
           title: 'Kadar sangat tinggi',
           rangeGram: '>20 g',
           rangeSdt: '>5 sdt',
-          accent: Color(0xFFDC2626),
-          softBg: AppColors.blush,
           note: 'Melebihi 5 sendok teh gula dalam satu sajian. Sebaiknya dibatasi atau dibagi porsinya.',
         ),
       ];
@@ -176,8 +149,6 @@ class _HomeScreenState extends State<HomeScreen> {
         title: 'Sugar-free',
         rangeGram: '0 g',
         rangeSdt: '0 tsp',
-        accent: Color(0xFF16A34A),
-        softBg: AppColors.mint,
         note: 'Contains no sugar per serving. Still check the ingredients list for alternative sweeteners.',
       ),
       _SugarTier(
@@ -187,8 +158,6 @@ class _HomeScreenState extends State<HomeScreen> {
         title: 'Low sugar',
         rangeGram: '≤5 g',
         rangeSdt: '≤1.25 tsp',
-        accent: Color(0xFF2563EB),
-        softBg: AppColors.periwinkle,
         note: 'Generally light for a single serving. Always check the servings per container on the label.',
       ),
       _SugarTier(
@@ -198,8 +167,6 @@ class _HomeScreenState extends State<HomeScreen> {
         title: 'Moderate sugar',
         rangeGram: '6–12 g',
         rangeSdt: '1.5–3 tsp',
-        accent: Color(0xFFD97706),
-        softBg: AppColors.butter,
         note: 'A moderate amount per serving. If one bottle contains multiple servings, total sugar adds up fast.',
       ),
       _SugarTier(
@@ -209,8 +176,6 @@ class _HomeScreenState extends State<HomeScreen> {
         title: 'High sugar',
         rangeGram: '13–20 g',
         rangeSdt: '3.25–5 tsp',
-        accent: Color(0xFFEA580C),
-        softBg: Color(0xFFFFEDD5),
         note: 'On the high side for one serving. Consider comparing it with a lighter drink option.',
       ),
       _SugarTier(
@@ -220,8 +185,6 @@ class _HomeScreenState extends State<HomeScreen> {
         title: 'Very high sugar',
         rangeGram: '>20 g',
         rangeSdt: '>5 tsp',
-        accent: Color(0xFFDC2626),
-        softBg: AppColors.blush,
         note: 'More than 5 teaspoons of sugar in a single serving. Best limited or shared.',
       ),
     ];
@@ -420,7 +383,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 13),
 
-                  // Strip 5 kolom simetris penuh agar sejajar rapi tanpa baris gantung
+                  // Strip 5 kolom simetris monokrom (tanpa bulatan warna-warni)
                   Container(
                     padding: const EdgeInsets.all(4),
                     decoration: BoxDecoration(
@@ -445,7 +408,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               duration: const Duration(milliseconds: 160),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 2,
-                                vertical: 8,
+                                vertical: 9,
                               ),
                               decoration: BoxDecoration(
                                 color: isSelected
@@ -456,21 +419,12 @@ class _HomeScreenState extends State<HomeScreen> {
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Container(
-                                    width: 7,
-                                    height: 7,
-                                    decoration: BoxDecoration(
-                                      color: tier.accent,
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 5),
                                   Text(
                                     tier.shortLabel,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
-                                      fontSize: 11,
+                                      fontSize: 11.5,
                                       fontWeight: isSelected
                                           ? FontWeight.w700
                                           : FontWeight.w600,
@@ -479,7 +433,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                           : AppColors.ink,
                                     ),
                                   ),
-                                  const SizedBox(height: 1),
+                                  const SizedBox(height: 2),
                                   Text(
                                     rangeLabel,
                                     maxLines: 1,
@@ -504,7 +458,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 12),
 
-                  // Panel detail ringkas (tanpa kotak bertumpuk)
+                  // Panel detail ringkas satu warna netral
                   AnimatedSwitcher(
                     duration: const Duration(milliseconds: 180),
                     child: Container(
@@ -512,23 +466,15 @@ class _HomeScreenState extends State<HomeScreen> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: selectedTier.softBg.withValues(alpha: 0.72),
+                        color: AppColors.soft,
                         borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: _surfaceBorder, width: 1.0),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
-                              Container(
-                                width: 8,
-                                height: 8,
-                                decoration: BoxDecoration(
-                                  color: selectedTier.accent,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
                                   selectedTier.title,
@@ -544,17 +490,17 @@ class _HomeScreenState extends State<HomeScreen> {
                                 style: const TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
-                                  color: AppColors.ink,
+                                  color: AppColors.textSecondary,
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 7),
+                          const SizedBox(height: 6),
                           Text(
                             selectedTier.note,
                             style: const TextStyle(
                               fontSize: 12.5,
-                              color: Color(0xFF334155),
+                              color: AppColors.textSecondary,
                               height: 1.48,
                             ),
                           ),
@@ -586,7 +532,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   icon: Icons.document_scanner_outlined,
                   label: isId ? 'Scan Label' : 'Scan Label',
                   subtitle: isId ? 'Kamera & galeri' : 'Camera & gallery',
-                  tone: _tones[0],
+                  tone: _uniformTone,
                   onTap: () => state.setTab(2),
                 ),
                 const SizedBox(width: 11),
@@ -594,7 +540,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   icon: Icons.chat_bubble_outline,
                   label: isId ? 'Tanya AI' : 'Ask AI',
                   subtitle: isId ? 'Seputar label gizi' : 'About drink labels',
-                  tone: _tones[1],
+                  tone: _uniformTone,
                   onTap: () {
                     state.setInsightSubTab(1);
                     state.setTab(3);
@@ -605,7 +551,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   icon: Icons.compare_arrows_rounded,
                   label: isId ? 'Bandingkan' : 'Compare',
                   subtitle: isId ? '2 minuman' : '2 drinks',
-                  tone: _tones[2],
+                  tone: _uniformTone,
                   onTap: () {
                     state.setHistorySubTab(1);
                     state.setTab(1);
@@ -616,7 +562,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   icon: Icons.menu_book_outlined,
                   label: isId ? 'Materi' : 'Guides',
                   subtitle: isId ? 'Baca panduan' : 'Read guides',
-                  tone: _tones[3],
+                  tone: _uniformTone,
                   onTap: () {
                     state.setInsightSubTab(0);
                     state.setTab(3);
@@ -699,7 +645,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ahaPercentText: hasNumericLimit
                     ? '${(recentScans.first.sugarG / limitG * 100).round()}% AHA'
                     : null,
-                tone: _tones[0],
+                tone: _uniformTone,
                 onTap: () {
                   final scan = recentScans.first;
                   state.openSimulation(scan);
@@ -737,7 +683,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ahaPercentText: hasNumericLimit
                           ? '${(recentScans[i].sugarG / limitG * 100).round()}% AHA'
                           : null,
-                      tone: _tones[0],
+                      tone: _uniformTone,
                       onTap: () {
                         final scan = recentScans[i];
                         state.openSimulation(scan);
@@ -770,13 +716,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 separatorBuilder: (_, _) => const SizedBox(width: 12),
                 itemBuilder: (context, index) {
                   final article = articles[index];
-                  final tone = _tones[(index + 1) % _tones.length];
                   return _ArticleCarouselCard(
                     category: article.category(state.lang),
                     title: article.title(state.lang),
                     summary: article.summary(state.lang),
                     pageText: '${index + 1}/${articles.length}',
-                    tone: tone,
+                    tone: _uniformTone,
                     onTap: () {
                       Navigator.of(context).push(
                         MaterialPageRoute<void>(
@@ -814,8 +759,6 @@ class _SugarTier {
   final String title;
   final String rangeGram;
   final String rangeSdt;
-  final Color accent;
-  final Color softBg;
   final String note;
 
   const _SugarTier({
@@ -825,8 +768,6 @@ class _SugarTier {
     required this.title,
     required this.rangeGram,
     required this.rangeSdt,
-    required this.accent,
-    required this.softBg,
     required this.note,
   });
 }
@@ -868,10 +809,9 @@ class _SoftActionCard extends StatelessWidget {
               Container(
                 width: 34,
                 height: 34,
-                decoration: BoxDecoration(
-                  color: Colors.white,
+                decoration: const BoxDecoration(
+                  color: AppColors.accentSoft,
                   shape: BoxShape.circle,
-                  border: Border.all(color: tone.border, width: 1.0),
                 ),
                 child: Icon(icon, size: 17, color: tone.accent),
               ),
@@ -948,10 +888,9 @@ class _RecentScanCard extends StatelessWidget {
               Container(
                 width: 44,
                 height: 44,
-                decoration: BoxDecoration(
-                  color: tone.bg,
+                decoration: const BoxDecoration(
+                  color: AppColors.accentSoft,
                   shape: BoxShape.circle,
-                  border: Border.all(color: tone.border, width: 1.0),
                 ),
                 child: Icon(
                   Icons.local_drink_outlined,
@@ -1071,7 +1010,7 @@ class _ArticleCarouselCard extends StatelessWidget {
                           vertical: 3.5,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.9),
+                          color: AppColors.accentSoft,
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(

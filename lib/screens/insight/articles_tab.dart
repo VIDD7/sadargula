@@ -8,13 +8,6 @@ import 'article_detail_screen.dart';
 class ArticlesTab extends StatelessWidget {
   const ArticlesTab({super.key});
 
-  static const List<Color> _cardTones = [
-    AppColors.periwinkle,
-    AppColors.blush,
-    AppColors.mint,
-    AppColors.butter,
-  ];
-
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
@@ -25,12 +18,11 @@ class ArticlesTab extends StatelessWidget {
       separatorBuilder: (_, _) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
         final article = state.articles[index];
-        final bg = _cardTones[index % _cardTones.length];
         return Material(
-          color: bg,
+          color: AppColors.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(22),
-            side: BorderSide(color: Colors.black.withValues(alpha: 0.05)),
+            side: const BorderSide(color: AppColors.border, width: 1),
           ),
           child: InkWell(
             borderRadius: BorderRadius.circular(22),
@@ -49,6 +41,25 @@ class ArticlesTab extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 3.5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.accentSoft,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            article.category(state.lang),
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.ink,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
                         Text(
                           article.title(state.lang),
                           style: const TextStyle(
@@ -62,8 +73,8 @@ class ArticlesTab extends StatelessWidget {
                         Text(
                           article.summary(state.lang),
                           style: const TextStyle(
-                            fontSize: 12,
-                            color: Color(0xFF334155),
+                            fontSize: 12.5,
+                            color: AppColors.textSecondary,
                             height: 1.45,
                           ),
                         ),
@@ -74,7 +85,7 @@ class ArticlesTab extends StatelessWidget {
                   const Icon(
                     Icons.chevron_right_rounded,
                     size: 20,
-                    color: AppColors.ink,
+                    color: AppColors.textSecondary,
                   ),
                 ],
               ),
