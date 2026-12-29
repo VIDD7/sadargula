@@ -247,11 +247,11 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                       Text(
                         widget.isGate
                             ? (isId
-                                  ? 'Untuk memastikan email aktif dan bukan asal isi, verifikasi kode OTP 6 digit yang dikirim ke inbox emailmu sebelum melanjutkan.'
-                                  : 'To make sure your email is active, verify the 6-digit OTP sent to your inbox before continuing.')
+                                  ? 'Untuk memastikan email aktif, masukkan 6 digit kode verifikasi yang dikirim ke emailmu sebelum melanjutkan.'
+                                  : 'To make sure your email is active, enter the 6-digit verification code sent to your email before continuing.')
                             : (isId
-                                  ? 'Kami akan mengirimkan kode OTP 6 digit ke inbox email di atas (cek juga folder Spam jika belum masuk).'
-                                  : 'We will send a 6-digit OTP to the email above (check your Spam folder if it does not arrive).'),
+                                  ? 'Kami akan mengirimkan 6 digit kode verifikasi ke email di atas (cek juga folder Spam jika belum masuk).'
+                                  : 'We will send a 6-digit verification code to the email above (check your Spam folder if it does not arrive).'),
                         style: const TextStyle(
                           fontSize: 12.5,
                           color: AppColors.textSecondary,
@@ -337,9 +337,8 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                           child: ElevatedButton(
                             onPressed: _isVerifying ? null : _verifyCode,
                             style: ElevatedButton.styleFrom(
-                              disabledBackgroundColor: AppColors.ink.withValues(
-                                alpha: 0.75,
-                              ),
+                              disabledBackgroundColor: AppColors.primary
+                                  .withValues(alpha: 0.55),
                               disabledForegroundColor: AppColors.surface,
                             ),
                             child: _isVerifying

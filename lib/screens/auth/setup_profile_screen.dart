@@ -126,12 +126,12 @@ class _SetupProfileScreenState extends State<SetupProfileScreen> {
         language: _language,
         unitDisplay: _unitDisplay,
       );
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
       setState(() {
         _errorMessage = isId
-            ? 'Gagal menyimpan profil ke Firestore: $e'
-            : 'Failed to save profile to Firestore: $e';
+            ? 'Gagal menyimpan profil. Periksa koneksi internetmu lalu coba lagi.'
+            : 'Could not save profile. Check your internet connection and try again.';
       });
     } finally {
       if (mounted) {
@@ -153,10 +153,10 @@ class _SetupProfileScreenState extends State<SetupProfileScreen> {
           padding: const EdgeInsets.symmetric(vertical: 11),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: selected ? AppColors.ink : AppColors.surface,
+            color: selected ? AppColors.primary : AppColors.surface,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: selected ? AppColors.ink : AppColors.border,
+              color: selected ? AppColors.primary : AppColors.border,
             ),
           ),
           child: Text(

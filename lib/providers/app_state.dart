@@ -164,8 +164,8 @@ class AppState extends ChangeNotifier {
     } catch (e) {
       if (!_isSyncedWithFirebase || _user.uid != targetUid) return;
       _historyError = lang == AppLanguage.id
-          ? 'Gagal memuat riwayat dari server. Tarik ke bawah untuk coba lagi.'
-          : 'Failed to load scan history. Pull down to retry.';
+          ? 'Riwayat gagal dimuat. Tarik ke bawah untuk coba lagi.'
+          : 'Could not load scan history. Pull down to try again.';
       debugPrint('[FIRESTORE HISTORY LOAD ERROR] $e');
     } finally {
       _isLoadingHistory = false;
@@ -497,8 +497,8 @@ class AppState extends ChangeNotifier {
         );
       } catch (e) {
         _historyError = lang == AppLanguage.id
-            ? 'Hasil tampil di layar, tetapi gagal menyimpan ke cloud.'
-            : 'Result is shown locally, but failed to sync to cloud.';
+            ? 'Hasil tampil di layar, tetapi riwayat belum tersimpan. Periksa koneksi internetmu.'
+            : 'Result is shown, but history could not be saved. Check your internet connection.';
         debugPrint('[FIRESTORE HISTORY SAVE ERROR] $e');
         notifyListeners();
       }
@@ -525,8 +525,8 @@ class AppState extends ChangeNotifier {
         final safeIndex = removedIndex.clamp(0, _history.length);
         _history.insert(safeIndex, removedItem);
         _historyError = lang == AppLanguage.id
-            ? 'Gagal menghapus riwayat di server. Coba lagi.'
-            : 'Failed to delete history on server. Please try again.';
+            ? 'Riwayat gagal dihapus. Periksa koneksi internetmu lalu coba lagi.'
+            : 'Could not delete history. Check your internet connection and try again.';
         _syncHistorySelections();
         debugPrint('[FIRESTORE HISTORY DELETE ERROR] $e');
         notifyListeners();
@@ -713,8 +713,8 @@ class AppState extends ChangeNotifier {
       _lastChatError = e.message;
     } catch (_) {
       _lastChatError = lang == AppLanguage.id
-          ? 'Terjadi kesalahan saat menghubungi server. Coba lagi.'
-          : 'Failed to reach the server. Please try again.';
+          ? 'Tidak dapat terhubung saat ini. Periksa koneksi internetmu lalu coba lagi.'
+          : 'Unable to connect right now. Check your internet connection and try again.';
     } finally {
       _isSendingChat = false;
       notifyListeners();

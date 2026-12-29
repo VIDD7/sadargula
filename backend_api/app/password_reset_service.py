@@ -36,14 +36,14 @@ def _ensure_firebase_admin():
         from firebase_admin import auth as fb_auth, credentials
     except ImportError as exc:
         raise PasswordResetError(
-            "Paket firebase-admin belum terpasang di backend.",
+            "Layanan atur ulang kata sandi sedang tidak tersedia. Coba beberapa saat lagi.",
             status_code=503,
         ) from exc
 
     cred_path = settings.resolved_firebase_service_account_path
     if cred_path is None or not cred_path.is_file():
         raise PasswordResetError(
-            "File kredensial Firebase Service Account belum ditemukan.",
+            "Layanan atur ulang kata sandi sedang tidak tersedia. Coba beberapa saat lagi.",
             status_code=503,
         )
 
@@ -101,9 +101,9 @@ def _send_via_resend(
     except Exception as exc:
         logger.warning("Gagal mengirim email reset via Resend: %s", exc)
         raise PasswordResetError(
-            "Gagal mengirim email melalui Resend. Periksa RESEND_API_KEY dan RESEND_FROM_EMAIL di .env."
+            "Gagal mengirim email atur ulang kata sandi. Coba beberapa saat lagi."
             if lang == "id"
-            else "Failed to send email via Resend. Check RESEND_API_KEY and RESEND_FROM_EMAIL in .env.",
+            else "Failed to send password reset email. Please try again shortly.",
             status_code=502,
         ) from exc
 
@@ -150,13 +150,13 @@ def _send_via_smtp(
     except smtplib.SMTPAuthenticationError as exc:
         logger.warning("Autentikasi SMTP gagal: %s", exc)
         raise PasswordResetError(
-            "Autentikasi Gmail SMTP gagal. Periksa SMTP_USER dan SMTP_APP_PASSWORD di .env.",
+            "Gagal mengirim email atur ulang kata sandi. Coba beberapa saat lagi.",
             status_code=502,
         ) from exc
     except Exception as exc:
         logger.warning("Gagal mengirim email SMTP: %s", exc)
         raise PasswordResetError(
-            "Gagal mengirim email melalui server SMTP.",
+            "Gagal mengirim email atur ulang kata sandi. Coba beberapa saat lagi.",
             status_code=502,
         ) from exc
 
@@ -168,7 +168,7 @@ def send_themed_password_reset_email(
     """Membuat link reset Firebase resmi lalu mengirimkannya dengan template HTML SadarGula."""
     if not settings.is_password_reset_email_configured:
         raise PasswordResetError(
-            "Layanan email kustom belum dikonfigurasi (cek SMTP dan Service Account di .env).",
+            "Layanan pengiriman email sedang tidak tersedia. Coba beberapa saat lagi.",
             status_code=503,
         )
 

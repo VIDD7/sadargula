@@ -50,8 +50,8 @@ class AuthService {
         throw AuthException(
           'missing-google-id-token',
           isId
-              ? 'Token autentikasi Google tidak ditemukan. Coba lagi.'
-              : 'Google authentication token is missing. Please try again.',
+              ? 'Gagal masuk dengan Google. Silakan coba lagi.'
+              : 'Could not sign in with Google. Please try again.',
         );
       }
 
@@ -64,8 +64,8 @@ class AuthService {
       throw AuthException(
         'google-sign-in-${e.code.name}',
         isId
-            ? 'Gagal masuk dengan Google (${e.code.name}). Pastikan akun Google aktif di perangkat.'
-            : 'Google sign-in failed (${e.code.name}). Check your Google account on this device.',
+            ? 'Gagal masuk dengan Google. Pastikan akun Google aktif di perangkatmu.'
+            : 'Google sign-in failed. Make sure a Google account is active on this device.',
       );
     } on FirebaseAuthException catch (e) {
       throw AuthException(e.code, _mapAuthError(e.code, language));
@@ -236,12 +236,12 @@ class AuthService {
             : 'Session needs refresh. Please sign out and sign in again.';
       case 'operation-not-allowed':
         return isId
-            ? 'Operasi ini belum diaktifkan di konfigurasi Firebase Auth.'
-            : 'This operation is not enabled in Firebase Auth.';
+            ? 'Metode masuk ini sedang tidak tersedia.'
+            : 'This sign-in method is currently unavailable.';
       default:
         return isId
-            ? 'Gagal memproses autentikasi ($code).'
-            : 'Authentication failed ($code).';
+            ? 'Gagal memproses akun. Silakan coba lagi.'
+            : 'Could not complete sign-in. Please try again.';
     }
   }
 }

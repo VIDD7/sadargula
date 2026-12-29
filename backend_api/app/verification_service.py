@@ -71,9 +71,9 @@ def _send_via_resend(email: str, code: str, lang: str) -> None:
             response.raise_for_status()
     except Exception as exc:
         raise VerificationError(
-            "Gagal mengirim email melalui Resend. Cek API key dan alamat pengirim di .env."
+            "Gagal mengirim kode verifikasi. Coba beberapa saat lagi."
             if lang == "id"
-            else "Failed to send email via Resend. Check API key and sender address in .env.",
+            else "Failed to send verification code. Please try again shortly.",
             status_code=502,
         ) from exc
 
@@ -111,9 +111,9 @@ def send_verification_code(email: str, lang: str = "id") -> SendVerificationResp
             flush=True,
         )
         msg = (
-            "Mode lokal aktif: cek kode verifikasi 6 digit di terminal uvicorn."
+            "Layanan pengiriman email sedang tidak tersedia. Coba beberapa saat lagi."
             if lang == "id"
-            else "Local mode active: check the 6-digit verification code in the uvicorn terminal."
+            else "Email delivery is currently unavailable. Please try again later."
         )
 
     _otp_store[email] = _OtpRecord(

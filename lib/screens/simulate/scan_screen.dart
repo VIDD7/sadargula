@@ -197,8 +197,8 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                   ? 'Izin kamera ditolak. Aktifkan izin kamera di Pengaturan HP atau gunakan Galeri / Input Manual.'
                   : 'Camera permission denied. Enable it in device Settings or use Gallery / Manual Input.')
             : (isId
-                  ? 'Kamera gagal dibuka (${e.code}).'
-                  : 'Failed to start camera (${e.code}).');
+                  ? 'Kamera gagal dibuka. Coba lagi atau gunakan Galeri.'
+                  : 'Failed to open camera. Try again or use Gallery.');
       });
     } catch (_) {
       if (!mounted || token != _cameraToken) {
@@ -339,8 +339,8 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
         draft: emptyFallback,
         warnings: [
           isId
-              ? 'Koneksi ke server terputus. Isi angka label lewat tombol Edit.'
-              : 'Unable to reach server. Enter label values via Edit.',
+              ? 'Label belum dapat diproses otomatis. Isi angka label lewat tombol Edit.'
+              : 'Could not process the label automatically. Enter values via Edit.',
         ],
         statusNote: null,
       );
@@ -372,15 +372,15 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     try {
       final photo = await controller.takePicture();
       capturedPath = photo.path;
-    } on CameraException catch (e) {
+    } on CameraException catch (_) {
       if (!mounted) return;
       final isId = state.lang == AppLanguage.id;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
             isId
-                ? 'Gagal mengambil foto: ${e.description ?? e.code}'
-                : 'Failed to capture photo: ${e.description ?? e.code}',
+                ? 'Gagal mengambil foto. Silakan coba lagi.'
+                : 'Failed to capture photo. Please try again.',
           ),
         ),
       );

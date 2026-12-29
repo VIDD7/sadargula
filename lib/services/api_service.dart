@@ -271,25 +271,29 @@ class ApiService {
         if (parsed is Map<String, dynamic>) {
           return parsed;
         }
-        throw const ApiException('Format respons server tidak sesuai.');
+        throw const ApiException(
+          'Terjadi gangguan sementara. Silakan coba lagi.',
+        );
       }
 
       String detailMessage =
-          'Server mengembalikan status ${response.statusCode}.';
+          'Permintaan belum dapat diproses. Silakan coba lagi.';
       if (parsed is Map<String, dynamic> && parsed['detail'] != null) {
         detailMessage = parsed['detail'].toString();
       }
       throw ApiException(detailMessage, statusCode: response.statusCode);
     } on TimeoutException {
       throw const ApiException(
-        'Koneksi ke server timeout. Pastikan uvicorn aktif di laptop.',
+        'Koneksi terlalu lama. Periksa jaringan internetmu lalu coba lagi.',
       );
     } on http.ClientException {
       throw const ApiException(
-        'Tidak bisa menjangkau FastAPI lokal. Cek uvicorn dan jalankan adb reverse.',
+        'Tidak dapat terhubung ke layanan. Periksa koneksi internetmu lalu coba lagi.',
       );
     } on FormatException {
-      throw const ApiException('Balasan server bukan JSON yang valid.');
+      throw const ApiException(
+        'Terjadi gangguan sementara. Silakan coba beberapa saat lagi.',
+      );
     }
   }
 }
