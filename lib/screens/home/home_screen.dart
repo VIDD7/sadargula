@@ -283,15 +283,45 @@ class _HomeScreenState extends State<HomeScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        isId
-                            ? 'Mau cek minuman apa hari ini?'
-                            : 'Checking a drink label today?',
-                        style: const TextStyle(
-                          fontSize: 13.5,
-                          color: _mutedInk,
+                      const SizedBox(height: 3),
+                      Text.rich(
+                        TextSpan(
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            color: _mutedInk,
+                            height: 1.3,
+                          ),
+                          children: [
+                            if (limitG == null)
+                              TextSpan(
+                                text: s.avoidAddedSugar,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.primary,
+                                ),
+                              )
+                            else ...[
+                              TextSpan(
+                                text: isId
+                                    ? 'Batas gula harianmu: '
+                                    : 'Daily sugar limit: ',
+                              ),
+                              TextSpan(
+                                text: AhaCalculator.formatSugar(
+                                  limitG,
+                                  state.unit,
+                                  lang: state.lang,
+                                ),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
@@ -299,59 +329,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 16),
-
-          // 2. Info Batas Konsumsi Gula Harian (AHA) — banner solid warna utama
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18),
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: BoxDecoration(
-                color: AppColors.primary,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: Text.rich(
-                TextSpan(
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    color: AppColors.surface.withValues(alpha: 0.9),
-                    height: 1.35,
-                  ),
-                  children: [
-                    if (limitG == null)
-                      TextSpan(
-                        text: s.avoidAddedSugar,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.surface,
-                        ),
-                      )
-                    else ...[
-                      TextSpan(
-                        text: isId
-                            ? 'Batas konsumsi gula harianmu adalah '
-                            : 'Your daily sugar limit is ',
-                      ),
-                      TextSpan(
-                        text: AhaCalculator.formatSugar(
-                          limitG,
-                          state.unit,
-                          lang: state.lang,
-                        ),
-                        style: const TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.surface,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 18),
 
           // 3. Panduan Kadar Gula (semua chip utuh dengan Wrap, tanpa 5 bar tambahan)
           Padding(
