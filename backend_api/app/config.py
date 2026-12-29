@@ -49,7 +49,7 @@ class Settings:
     smtp_port: int = _parse_int_env("SMTP_PORT", 465)
     smtp_user: str = os.getenv("SMTP_USER", "").strip()
     smtp_app_password: str = os.getenv("SMTP_APP_PASSWORD", "").strip()
-    smtp_from_name: str = os.getenv("SMTP_FROM_NAME", "SadarGula").strip() or "SadarGula"
+    smtp_from_name: str = os.getenv("SMTP_FROM_NAME", "Sadar Gula").strip() or "Sadar Gula"
     firebase_service_account_path: str = os.getenv(
         "FIREBASE_SERVICE_ACCOUNT_PATH",
         "",

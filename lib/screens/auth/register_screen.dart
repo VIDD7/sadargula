@@ -109,8 +109,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 children: [
                   Text(
                     isId
-                        ? 'Buat akun SadarGula baru. Setelah ini kamu wajib memverifikasi email lewat kode OTP sebelum melengkapi data profil.'
-                        : 'Create a new SadarGula account. Next, verify your email with an OTP before completing your profile.',
+                        ? 'Buat akun Sadar Gula baru. Setelah ini kamu wajib memverifikasi email lewat kode OTP sebelum melengkapi data profil.'
+                        : 'Create a new Sadar Gula account. Next, verify your email with an OTP before completing your profile.',
                     style: const TextStyle(
                       fontSize: 13.5,
                       color: AppColors.textSecondary,

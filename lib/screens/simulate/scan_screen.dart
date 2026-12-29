@@ -841,16 +841,6 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
             label: Text(s.btnManualInput),
           ),
         ),
-        const SizedBox(height: 12),
-        Text(
-          s.noPhotoStoredNote,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 11.5,
-            color: AppColors.textSecondary,
-            height: 1.4,
-          ),
-        ),
       ],
     );
   }

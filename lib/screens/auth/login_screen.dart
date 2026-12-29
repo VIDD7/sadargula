@@ -146,7 +146,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(width: 12),
                       const Text(
-                        'SadarGula',
+                        'Sadar Gula',
                         style: TextStyle(
                           fontSize: 28,
                           fontWeight: FontWeight.w700,

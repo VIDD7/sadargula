@@ -67,11 +67,11 @@ class _AskAiTabState extends State<AskAiTab> {
       child: Container(
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(22),
           border: Border.all(color: AppColors.border, width: 1),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(17),
+          borderRadius: BorderRadius.circular(21),
           child: Stack(
             children: [
               Column(

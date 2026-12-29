@@ -139,12 +139,12 @@ class MockData {
           'Produsen mengurutkan daftar komposisi dari berat bahan paling besar ke paling kecil.\n\n'
           '• Jika "Gula" berada di urutan ke-1 atau ke-2, artinya gula merupakan salah satu penyusun utama produk.\n'
           '• Cek juga jumlah sajian per kemasan: angka di tabel nilai gizi bisa saja hanya berlaku untuk 1 sajian, bukan seluruh botol.\n'
-          '• SadarGula selalu menampilkan simulasi sesuai takaran sajian yang tertulis pada label.',
+          '• Sadar Gula selalu menampilkan simulasi sesuai takaran sajian yang tertulis pada label.',
       bodyEn:
           'Ingredients are listed in descending order by weight from largest to smallest.\n\n'
           '• If "Sugar" appears 1st or 2nd, it is one of the main components of the drink.\n'
           '• Always check servings per pack: nutrition facts may apply to one serving rather than the entire bottle.\n'
-          '• SadarGula renders layers based on the serving size printed on the label.',
+          '• Sadar Gula renders layers based on the serving size printed on the label.',
       sourceName: 'Panduan Umum Literasi Label Pangan',
     ),
     InsightArticle(

@@ -387,7 +387,7 @@ def parse_nutrition_text(
     warnings: List[str] = []
     if is_solid_food:
         warnings.append(
-            "Takaran saji bersatuan gram (kemungkinan makanan padat). SadarGula dirancang untuk minuman kemasan (mL)."
+            "Takaran saji bersatuan gram (kemungkinan makanan padat). Sadar Gula dirancang untuk minuman kemasan (mL)."
         )
     elif serving_ml is None:
         warnings.append("Takaran saji (mL) belum terbaca; isi lewat Edit.")

@@ -19,33 +19,31 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  // Palet lembut & tenang khusus tampilan Beranda
-  static const Color _bgMistMint = Color(0xFFF0F6F4);
-  static const Color _bgMistLavender = Color(0xFFF2F3FA);
-  static const Color _surfaceBorder = Color(0xFFE3E7EE);
-  static const Color _subtleSurface = Color(0xFFF5F7FA);
-  static const Color _mutedInk = Color(0xFF525E6B);
+  // Palet diselaraskan penuh dengan sistem tema utama Sadar Gula (#F2F5FA + 4 pastel)
+  static const Color _surfaceBorder = AppColors.border;
+  static const Color _subtleSurface = AppColors.soft;
+  static const Color _mutedInk = AppColors.textSecondary;
 
   static const List<_SoftTone> _tones = [
     _SoftTone(
-      bg: Color(0xFFECF4F1),
-      border: Color(0xFFD2E4DC),
-      accent: Color(0xFF336854),
+      bg: AppColors.periwinkle,
+      border: AppColors.border,
+      accent: AppColors.ink,
     ),
     _SoftTone(
-      bg: Color(0xFFEEF1F9),
-      border: Color(0xFFD5DCEF),
-      accent: Color(0xFF425184),
+      bg: AppColors.mint,
+      border: AppColors.border,
+      accent: AppColors.ink,
     ),
     _SoftTone(
-      bg: Color(0xFFF7EEF2),
-      border: Color(0xFFE7D3DC),
-      accent: Color(0xFF7D485E),
+      bg: AppColors.blush,
+      border: AppColors.border,
+      accent: AppColors.ink,
     ),
     _SoftTone(
-      bg: Color(0xFFF8F3E9),
-      border: Color(0xFFE8DDC7),
-      accent: Color(0xFF7D6030),
+      bg: AppColors.butter,
+      border: AppColors.border,
+      accent: AppColors.ink,
     ),
   ];
 
@@ -244,19 +242,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final selectedTier = tiers[activeIndex];
 
     return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            _bgMistMint,
-            _bgMistLavender,
-            Color(0xFFFAFAFC),
-            Color(0xFFFAFAFC),
-          ],
-          stops: [0.0, 0.25, 0.58, 1.0],
-        ),
-      ),
+      color: AppColors.background,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(0, 16, 0, 28),
         children: [
@@ -276,15 +262,15 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     child: CircleAvatar(
                       radius: 23,
-                      backgroundColor: const Color(0xFF1F2630),
+                      backgroundColor: AppColors.periwinkle,
                       backgroundImage: avatarImage,
                       child: avatarImage == null
                           ? Text(
                               initial,
                               style: const TextStyle(
                                 fontSize: 17,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.surface,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.ink,
                               ),
                             )
                           : null,
@@ -348,10 +334,10 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 18),
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.9),
-                borderRadius: BorderRadius.circular(14),
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(18),
                 border: Border.all(color: _surfaceBorder, width: 1.0),
               ),
               child: Text.rich(
@@ -399,18 +385,11 @@ class _HomeScreenState extends State<HomeScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18),
             child: Container(
-              padding: const EdgeInsets.all(15),
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: AppColors.surface,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(22),
                 border: Border.all(color: _surfaceBorder, width: 1.0),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x080F172A),
-                    blurRadius: 14,
-                    offset: Offset(0, 4),
-                  ),
-                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -634,7 +613,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(22),
                   border: Border.all(color: _surfaceBorder, width: 1.0),
                 ),
                 child: Column(
@@ -840,15 +819,15 @@ class _SoftActionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: tone.bg,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(22),
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(22),
         onTap: onTap,
         child: Container(
           width: 132,
           padding: const EdgeInsets.all(13),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(22),
             border: Border.all(color: tone.border, width: 1.0),
           ),
           child: Column(
@@ -922,16 +901,16 @@ class _RecentScanCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(22),
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(22),
         onTap: onTap,
         child: Container(
           width: width,
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFE3E7EE), width: 1.0),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: AppColors.border, width: 1.0),
           ),
           child: Row(
             children: [
@@ -1036,15 +1015,15 @@ class _ArticleCarouselCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: tone.bg,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(22),
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(22),
         onTap: onTap,
         child: Container(
           width: 268,
           padding: const EdgeInsets.all(15),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(22),
             border: Border.all(color: tone.border, width: 1.0),
           ),
           child: Column(

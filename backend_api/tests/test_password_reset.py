@@ -16,8 +16,8 @@ class TestEmailTemplates(unittest.TestCase):
             lang='id',
         )
 
-        self.assertEqual(subject, 'Atur ulang kata sandi SadarGula')
-        self.assertIn('SadarGula', html_body)
+        self.assertEqual(subject, 'Atur ulang kata sandi Sadar Gula')
+        self.assertIn('Sadar Gula', html_body)
         self.assertIn('#F2F5FA', html_body)
         self.assertIn('#18181B', html_body)
         self.assertIn('border-radius:22px', html_body)
@@ -33,7 +33,7 @@ class TestEmailTemplates(unittest.TestCase):
             reset_link='https://example.com/reset?token=123',
             lang='en',
         )
-        self.assertEqual(subject, 'Reset your SadarGula password')
+        self.assertEqual(subject, 'Reset your Sadar Gula password')
         self.assertIn('Reset Password', html_body)
         self.assertIn('See Clearly, Drink Wisely.', html_body)
         self.assertIn('demo@example.com', plain)
@@ -45,7 +45,7 @@ class TestEmailTemplates(unittest.TestCase):
             expires_minutes=5,
             lang='id',
         )
-        self.assertEqual(subject, 'Kode Verifikasi Email SadarGula')
+        self.assertEqual(subject, 'Kode Verifikasi Email Sadar Gula')
         self.assertIn('482910', html_body)
         self.assertIn('#F2F5FA', html_body)
         self.assertIn('border-radius:22px', html_body)

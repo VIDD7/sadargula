@@ -21,7 +21,7 @@ class SplashScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             const Text(
-              'SadarGula',
+              'Sadar Gula',
               style: TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.w700,
