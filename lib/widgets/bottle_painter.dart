@@ -14,6 +14,9 @@ class _CalloutEntry {
     : resolvedY = anchorY;
 }
 
+/// Visualisasi botol PET transparan bertepi tegas (#18181B) sesuai desain referensi,
+/// dengan lapisan bahan terukur berbatas jelas dari bawah ke atas:
+/// Natrium (~NaCl) -> Gula -> Bahan Padat -> Air (est.) -> Lemak Jenuh.
 class BottlePainter extends CustomPainter {
   final List<BottleLayer> layers;
   final double servingSizeMl;
@@ -31,9 +34,6 @@ class BottlePainter extends CustomPainter {
     this.showScaleLabel = true,
   });
 
-  static const Color _glassOutline = Color(0xFF2E3846);
-
-  /// Menentukan warna serbuk padat eksplisit secara adaptif sesuai nama bahannya.
   static Color solidColorForLabel(String label) {
     final lower = label.toLowerCase();
     if (lower.contains('kopi') || lower.contains('coffee')) {
@@ -47,70 +47,70 @@ class BottlePainter extends CustomPainter {
     if (lower.contains('susu') || lower.contains('milk')) {
       return const Color(0xFFECE6D8);
     }
-    return const Color(0xFF755240); // Kakao / cokelat / default
+    return const Color(0xFF755240);
   }
 
   @override
   void paint(Canvas canvas, Size size) {
     final safeScale = scaleMaxMl > 0 ? scaleMaxMl : servingSizeMl;
-    final leftPad = showScaleLabel ? 46.0 : 8.0;
-    final rightPad = showCallouts ? math.max(114.0, size.width * 0.42) : 8.0;
-    final availW = math.max(52.0, size.width - leftPad - rightPad);
+    final leftPad = showScaleLabel ? 44.0 : 6.0;
+    final rightPad = showCallouts ? math.max(106.0, size.width * 0.40) : 6.0;
+    final availW = math.max(48.0, size.width - leftPad - rightPad);
 
-    // Proporsi botol PET ramping & elegan (tidak melebar seperti toples)
-    final bottleW = showCallouts
-        ? math.min(availW, 78.0)
-        : math.min(availW, 74.0);
+    // Proporsi botol PET ramping & lurus (mengacu viewBox 160x228, body 76px)
+    final targetW = size.height * 0.34;
+    final bottleW = math.min(availW, targetW.clamp(56.0, 82.0));
     final bottleLeft = showCallouts
         ? leftPad + math.max(0.0, (availW - bottleW) * 0.42)
         : leftPad + (availW - bottleW) / 2.0;
     final bottleRight = bottleLeft + bottleW;
     final centerX = bottleLeft + bottleW / 2.0;
 
-    final capW = bottleW * 0.36;
-    final capH = math.max(11.0, bottleW * 0.16);
+    final capW = bottleW * 0.41;
+    final capH = math.max(11.0, bottleW * 0.23);
     const topPad = 4.0;
-    const bottomPad = 14.0;
-    const ringH = 3.5;
+    const bottomPad = 12.0;
+    final ringH = math.max(3.5, bottleW * 0.06);
     final neckBottomY = topPad + capH + ringH;
-    final shoulderH = math.max(20.0, bottleW * 0.30);
+    final shoulderH = math.max(22.0, bottleW * 0.46);
     final bodyTopY = neckBottomY + shoulderH;
     final bodyBottomY = size.height - bottomPad;
     final bodyH = math.max(48.0, bodyBottomY - bodyTopY);
-    const cornerR = 11.0;
+    final cornerR = math.min(12.0, bottleW * 0.16);
 
-    // Bayangan elips lembut di bawah alas botol agar terasa tiga dimensi
+    // Bayangan elips lembut di bawah alas botol
     canvas.drawOval(
       Rect.fromCenter(
-        center: Offset(centerX, bodyBottomY + 4.5),
-        width: bottleW * 0.86,
-        height: 7.5,
+        center: Offset(centerX, bodyBottomY + 5),
+        width: bottleW * 0.92,
+        height: 7.0,
       ),
-      Paint()..color = _glassOutline.withValues(alpha: 0.10),
+      Paint()..color = const Color(0xFF0F172A).withValues(alpha: 0.08),
     );
 
     final bodyPath = _buildBottlePath(
       centerX: centerX,
       left: bottleLeft,
       right: bottleRight,
-      neckHalfW: capW * 0.46,
+      neckHalfW: capW * 0.43,
       neckBottomY: neckBottomY,
       shoulderY: bodyTopY,
       bottomY: bodyBottomY,
       cornerR: cornerR,
     );
 
-    // Efek kaca plastik PET bening dengan gradasi silinder lembut
+    // Interior botol PET bening
     canvas.drawPath(
       bodyPath,
       Paint()
         ..shader = LinearGradient(
           colors: [
-            const Color(0xFFEFF4F8).withValues(alpha: 0.72),
-            Colors.white.withValues(alpha: 0.88),
-            const Color(0xFFE7EEF4).withValues(alpha: 0.65),
+            const Color(0xFFDCE4EE).withValues(alpha: 0.45),
+            const Color(0xFFF8FAFC).withValues(alpha: 0.18),
+            const Color(0xFFF8FAFC).withValues(alpha: 0.18),
+            const Color(0xFFCBD5E1).withValues(alpha: 0.45),
           ],
-          stops: const [0.0, 0.48, 1.0],
+          stops: const [0.0, 0.18, 0.82, 1.0],
         ).createShader(
           Rect.fromLTRB(bottleLeft, neckBottomY, bottleRight, bodyBottomY),
         ),
@@ -123,15 +123,15 @@ class BottlePainter extends CustomPainter {
     final callouts = <_CalloutEntry>[];
 
     final dividerPaint = Paint()
-      ..color = _glassOutline.withValues(alpha: 0.22)
-      ..strokeWidth = 0.8
+      ..color = AppColors.ink
+      ..strokeWidth = showCallouts ? 1.3 : 1.1
       ..style = PaintingStyle.stroke;
 
     for (final layer in layers) {
       if (cursorY <= bodyTopY) break;
 
       final rawPx = (layer.volumeMl / safeScale) * bodyH;
-      final drawPx = layer.isMicro ? 3.0 : rawPx.clamp(0.0, cursorY - bodyTopY);
+      final drawPx = layer.isMicro ? 4.2 : rawPx.clamp(0.0, cursorY - bodyTopY);
       if (drawPx <= 0.1) continue;
 
       final topY = math.max(bodyTopY, cursorY - drawPx);
@@ -139,13 +139,12 @@ class BottlePainter extends CustomPainter {
 
       _drawMaterialLayer(canvas, rect, layer);
 
-      if (layer.key != BottleLayerKey.sugar) {
-        canvas.drawLine(
-          Offset(bottleLeft, topY),
-          Offset(bottleRight, topY),
-          dividerPaint,
-        );
-      }
+      // Garis pembatas horizontal tegas antar lapisan sesuai desain referensi
+      canvas.drawLine(
+        Offset(bottleLeft - 1, topY),
+        Offset(bottleRight + 1, topY),
+        dividerPaint,
+      );
 
       if (layer.isMicro && showCallouts) {
         callouts.add(
@@ -159,51 +158,59 @@ class BottlePainter extends CustomPainter {
       cursorY = topY;
     }
 
-    // Kilau pantulan vertikal kaca plastik PET (kiri & kanan)
-    final leftGlare = RRect.fromRectAndRadius(
-      Rect.fromLTWH(
-        bottleLeft + bottleW * 0.10,
-        neckBottomY + 12,
-        math.max(3.0, bottleW * 0.08),
-        bodyH + shoulderH - 18,
-      ),
-      const Radius.circular(4),
-    );
-    canvas.drawRRect(
-      leftGlare,
-      Paint()..color = Colors.white.withValues(alpha: 0.44),
-    );
+    // Garis skala volume tipis (25%, 50%, 75%) di bagian kaca kosong
+    final tickPaint = Paint()
+      ..color = AppColors.textSecondary.withValues(alpha: 0.42)
+      ..strokeWidth = 1.0;
+    for (final frac in const [0.25, 0.50, 0.75]) {
+      final y = bodyBottomY - bodyH * frac;
+      if (y < cursorY - 3) {
+        final tickW = frac == 0.50 ? 8.0 : 5.0;
+        canvas.drawLine(
+          Offset(bottleRight - tickW, y),
+          Offset(bottleRight - 1, y),
+          tickPaint,
+        );
+      }
+    }
 
-    final rightGlare = RRect.fromRectAndRadius(
-      Rect.fromLTWH(
-        bottleRight - bottleW * 0.14,
-        neckBottomY + 18,
-        math.max(1.8, bottleW * 0.035),
-        bodyH + shoulderH - 28,
-      ),
-      const Radius.circular(3),
-    );
-    canvas.drawRRect(
-      rightGlare,
-      Paint()..color = Colors.white.withValues(alpha: 0.28),
+    // Kilau pantulan vertikal kaca PET halus di sisi dalam kiri
+    final glarePath = Path()
+      ..moveTo(centerX - capW * 0.36, neckBottomY + 8)
+      ..cubicTo(
+        bottleLeft + bottleW * 0.12,
+        neckBottomY + shoulderH * 0.45,
+        bottleLeft + bottleW * 0.08,
+        bodyTopY - shoulderH * 0.15,
+        bottleLeft + bottleW * 0.08,
+        bodyTopY + 4,
+      )
+      ..lineTo(bottleLeft + bottleW * 0.08, bodyBottomY - cornerR - 6);
+    canvas.drawPath(
+      glarePath,
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.55)
+        ..strokeWidth = 2.6
+        ..strokeCap = StrokeCap.round
+        ..style = PaintingStyle.stroke,
     );
 
     canvas.restore();
 
-    // Garis takaran saji (mL) tipis & rapi
+    // Garis putus-putus kapasitas takaran saji (mL)
     final servingRatio = (servingSizeMl / safeScale).clamp(0.0, 1.0);
     final servingY = bodyBottomY - (servingRatio * bodyH);
     _drawDashedLine(
       canvas,
-      Offset(bottleLeft - (showScaleLabel ? 4 : 0), servingY),
-      Offset(bottleRight + 2, servingY),
+      Offset(bottleLeft, servingY),
+      Offset(bottleRight, servingY),
       Paint()
-        ..color = _glassOutline.withValues(alpha: 0.35)
-        ..strokeWidth = 0.9,
+        ..color = const Color(0xFF94A3B8)
+        ..strokeWidth = 1.0,
     );
 
     if (showScaleLabel) {
-      final labelText = '${servingSizeMl.toStringAsFixed(0)} mL';
+      final labelText = '${servingSizeMl.toStringAsFixed(0)} ml';
       final tp = TextPainter(
         text: TextSpan(
           text: labelText,
@@ -221,39 +228,37 @@ class BottlePainter extends CustomPainter {
       );
     }
 
-    // Garis tepi botol PET ramping dan bersih
+    // Garis luar botol tegas bersih (#18181B)
     canvas.drawPath(
       bodyPath,
       Paint()
-        ..color = _glassOutline.withValues(alpha: 0.82)
-        ..strokeWidth = showCallouts ? 1.6 : 1.4
+        ..color = AppColors.ink
+        ..strokeWidth = showCallouts ? 2.2 : 2.0
         ..style = PaintingStyle.stroke
-        ..strokeJoin = StrokeJoin.round,
+        ..strokeJoin = StrokeJoin.round
+        ..strokeCap = StrokeCap.round,
     );
 
-    // Tutup botol dengan garis ulir halus
-    final capRect = RRect.fromRectAndCorners(
+    // Tutup botol ulir hitam solid + cincin leher
+    final capRect = RRect.fromRectAndRadius(
       Rect.fromCenter(
         center: Offset(centerX, topPad + capH / 2),
         width: capW,
         height: capH,
       ),
-      topLeft: const Radius.circular(4),
-      topRight: const Radius.circular(4),
-      bottomLeft: const Radius.circular(1.5),
-      bottomRight: const Radius.circular(1.5),
+      const Radius.circular(3.5),
     );
-    canvas.drawRRect(capRect, Paint()..color = const Color(0xFF232B36));
+    canvas.drawRRect(capRect, Paint()..color = AppColors.ink);
 
-    // Ulir tipis pada tutup botol
     final ribPaint = Paint()
       ..color = Colors.white.withValues(alpha: 0.16)
-      ..strokeWidth = 0.9;
-    for (int i = 1; i <= 3; i++) {
-      final rx = capRect.left + (capW / 4) * i;
+      ..strokeWidth = 1.0
+      ..strokeCap = StrokeCap.round;
+    for (int i = 1; i <= 4; i++) {
+      final rx = capRect.left + (capW / 5) * i;
       canvas.drawLine(
-        Offset(rx, capRect.top + 2.5),
-        Offset(rx, capRect.bottom - 2.0),
+        Offset(rx, capRect.top + 3),
+        Offset(rx, capRect.bottom - 3),
         ribPaint,
       );
     }
@@ -261,12 +266,12 @@ class BottlePainter extends CustomPainter {
     final ringRect = RRect.fromRectAndRadius(
       Rect.fromCenter(
         center: Offset(centerX, topPad + capH + ringH / 2),
-        width: capW * 1.12,
+        width: capW * 1.13,
         height: ringH,
       ),
-      const Radius.circular(2),
+      const Radius.circular(2.2),
     );
-    canvas.drawRRect(ringRect, Paint()..color = const Color(0xFF333D4B));
+    canvas.drawRRect(ringRect, Paint()..color = AppColors.ink);
 
     if (showCallouts && callouts.isNotEmpty) {
       _paintMicroCallouts(
@@ -295,11 +300,12 @@ class BottlePainter extends CustomPainter {
 
     return Path()
       ..moveTo(neckLeft, neckBottomY)
+      ..lineTo(neckLeft, neckBottomY + 4)
       ..cubicTo(
         neckLeft,
-        neckBottomY + (shoulderY - neckBottomY) * 0.52,
+        neckBottomY + (shoulderY - neckBottomY) * 0.42,
         left,
-        shoulderY - (shoulderY - neckBottomY) * 0.42,
+        shoulderY - (shoulderY - neckBottomY) * 0.48,
         left,
         shoulderY,
       )
@@ -310,35 +316,26 @@ class BottlePainter extends CustomPainter {
       ..lineTo(right, shoulderY)
       ..cubicTo(
         right,
-        shoulderY - (shoulderY - neckBottomY) * 0.42,
+        shoulderY - (shoulderY - neckBottomY) * 0.48,
         neckRight,
-        neckBottomY + (shoulderY - neckBottomY) * 0.52,
+        neckBottomY + (shoulderY - neckBottomY) * 0.42,
         neckRight,
-        neckBottomY,
+        neckBottomY + 4,
       )
+      ..lineTo(neckRight, neckBottomY)
       ..close();
   }
 
-  /// Membuat permukaan atas sedikit bergunduk alami untuk bahan butiran (gula pasir).
-  Path _buildMoundedPath(Rect rect, double moundHeight) {
-    final wave = math.min(moundHeight, math.max(1.5, rect.height * 0.22));
-    return Path()
-      ..moveTo(rect.left, rect.bottom)
-      ..lineTo(rect.left, rect.top + wave * 0.5)
-      ..quadraticBezierTo(
-        rect.left + rect.width * 0.28,
-        rect.top - wave * 0.65,
-        rect.left + rect.width * 0.52,
-        rect.top + wave * 0.15,
-      )
-      ..quadraticBezierTo(
-        rect.left + rect.width * 0.78,
-        rect.top + wave * 0.85,
-        rect.right,
-        rect.top + wave * 0.25,
-      )
-      ..lineTo(rect.right, rect.bottom)
-      ..close();
+  void _drawCylinderEdgeShade(Canvas canvas, Rect rect) {
+    final shadeW = math.min(9.0, rect.width * 0.12);
+    canvas.drawRect(
+      Rect.fromLTWH(rect.left, rect.top, shadeW, rect.height),
+      Paint()..color = const Color(0xFF0F172A).withValues(alpha: 0.06),
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(rect.right - shadeW, rect.top, shadeW, rect.height),
+      Paint()..color = const Color(0xFF0F172A).withValues(alpha: 0.08),
+    );
   }
 
   void _drawMaterialLayer(Canvas canvas, Rect rect, BottleLayer layer) {
@@ -352,22 +349,30 @@ class BottlePainter extends CustomPainter {
             ..shader = const LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFFE2EBF4), Color(0xFFBDCAD8)],
+              colors: [Color(0xFFDCE8F5), Color(0xFFB1C7DF)],
             ).createShader(rect),
         );
+        _drawCylinderEdgeShade(canvas, rect);
         if (rect.height >= 3) {
-          final crystalPaint = Paint()
-            ..color = Colors.white.withValues(alpha: 0.82);
-          final count = math.min(26, (rect.width * rect.height / 28).round());
+          final count = math.min(30, math.max(8, (rect.width * rect.height / 24).round()));
           for (int i = 0; i < count; i++) {
-            final cx = rect.left + rand.nextDouble() * rect.width;
-            final cy = rect.top + rand.nextDouble() * rect.height;
+            final cx = rect.left + 3 + rand.nextDouble() * math.max(2, rect.width - 6);
+            final cy = rect.top + 0.8 + rand.nextDouble() * math.max(1.2, rect.height - 2);
+            final sz = 1.5 + rand.nextDouble() * 1.1;
             canvas.save();
             canvas.translate(cx, cy);
-            canvas.rotate((rand.nextDouble() - 0.5) * 0.7);
+            canvas.rotate((rand.nextDouble() - 0.5) * 0.5);
+            final r = Rect.fromCenter(center: Offset.zero, width: sz, height: sz);
             canvas.drawRect(
-              const Rect.fromLTWH(-1.1, -1.1, 2.2, 2.2),
-              crystalPaint,
+              r,
+              Paint()..color = rand.nextDouble() > 0.38 ? Colors.white : const Color(0xFFE3ECF6),
+            );
+            canvas.drawRect(
+              r,
+              Paint()
+                ..color = const Color(0xFF546E8C).withValues(alpha: 0.55)
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = 0.4,
             );
             canvas.restore();
           }
@@ -375,66 +380,43 @@ class BottlePainter extends CustomPainter {
         break;
 
       case BottleLayerKey.sugar:
-        final sugarPath = _buildMoundedPath(rect, 4.0);
-        canvas.drawPath(
-          sugarPath,
+        canvas.drawRect(
+          rect,
           Paint()
             ..shader = const LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFFFAF6EC), Color(0xFFEADCC2)],
+              colors: [Color(0xFFF0E9DC), Color(0xFFE3D9C5), Color(0xFFCFC1A8)],
+              stops: [0.0, 0.54, 1.0],
             ).createShader(rect),
         );
-
-        // Tekstur butiran kristal gula pasir putih & keemasan halus
-        canvas.save();
-        canvas.clipPath(sugarPath);
-        final count = math.min(220, (rect.width * rect.height / 11).round());
+        _drawCylinderEdgeShade(canvas, rect);
+        const shades = [
+          Color(0xFFFFFFFF),
+          Color(0xFFFBF7F0),
+          Color(0xFFE8DFCF),
+          Color(0xFFCFC2AB),
+        ];
+        final count = math.min(110, math.max(24, (rect.width * rect.height / 14).round()));
         for (int i = 0; i < count; i++) {
-          final cx = rect.left + 1 + rand.nextDouble() * (rect.width - 2);
-          final cy = rect.top - 2 + rand.nextDouble() * (rect.height + 2);
-          final r = 0.75 + rand.nextDouble() * 1.1;
-          final tone = i % 4;
-          final Color grainColor;
-          if (tone == 0 || tone == 1) {
-            grainColor = Colors.white.withValues(alpha: 0.90);
-          } else if (tone == 2) {
-            grainColor = const Color(0xFFCBB48C).withValues(alpha: 0.50);
-          } else {
-            grainColor = const Color(0xFFA9916B).withValues(alpha: 0.34);
-          }
-          final crystal = Path()
-            ..moveTo(cx, cy - r)
-            ..lineTo(cx + r * 0.85, cy)
-            ..lineTo(cx, cy + r)
-            ..lineTo(cx - r * 0.85, cy)
-            ..close();
-          canvas.drawPath(crystal, Paint()..color = grainColor);
+          final cx = rect.left + 2.5 + rand.nextDouble() * math.max(2, rect.width - 5);
+          final cy = rect.top + 1.4 + rand.nextDouble() * math.max(1.5, rect.height - 2.8);
+          final s = 1.4 + rand.nextDouble() * 1.4;
+          final h = s * (0.72 + rand.nextDouble() * 0.36);
+          canvas.save();
+          canvas.translate(cx, cy);
+          canvas.rotate(rand.nextDouble() * math.pi);
+          final r = Rect.fromCenter(center: Offset.zero, width: s, height: h);
+          canvas.drawRect(r, Paint()..color = shades[rand.nextInt(shades.length)]);
+          canvas.drawRect(
+            r,
+            Paint()
+              ..color = const Color(0xFF8D7E68).withValues(alpha: 0.34)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 0.38,
+          );
+          canvas.restore();
         }
-
-        // Kedalaman silinder di sisi kiri-kanan tumpukan gula
-        canvas.drawRect(
-          rect,
-          Paint()
-            ..shader = LinearGradient(
-              colors: [
-                const Color(0xFF6B5A3E).withValues(alpha: 0.14),
-                Colors.transparent,
-                const Color(0xFF6B5A3E).withValues(alpha: 0.16),
-              ],
-              stops: const [0.0, 0.5, 1.0],
-            ).createShader(rect),
-        );
-        canvas.restore();
-
-        // Garis tipis lembut mengikuti kontur gundukan atas gula
-        canvas.drawPath(
-          sugarPath,
-          Paint()
-            ..color = const Color(0xFFA89474).withValues(alpha: 0.45)
-            ..strokeWidth = 0.85
-            ..style = PaintingStyle.stroke,
-        );
         break;
 
       case BottleLayerKey.explicitSolid:
@@ -445,23 +427,17 @@ class BottlePainter extends CustomPainter {
             ..shader = LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [
-                baseColor.withValues(alpha: 0.86),
-                baseColor.withValues(alpha: 0.98),
-              ],
+              colors: [baseColor.withValues(alpha: 0.88), baseColor],
             ).createShader(rect),
         );
+        _drawCylinderEdgeShade(canvas, rect);
         final dotPaint = Paint()..color = Colors.black.withValues(alpha: 0.22);
-        final lightDot = Paint()..color = Colors.white.withValues(alpha: 0.20);
-        final count = math.min(80, (rect.width * rect.height / 16).round());
+        final lightDot = Paint()..color = Colors.white.withValues(alpha: 0.22);
+        final count = math.min(72, (rect.width * rect.height / 16).round());
         for (int i = 0; i < count; i++) {
           final cx = rect.left + rand.nextDouble() * rect.width;
           final cy = rect.top + rand.nextDouble() * rect.height;
-          canvas.drawCircle(
-            Offset(cx, cy),
-            0.85,
-            i.isEven ? dotPaint : lightDot,
-          );
+          canvas.drawCircle(Offset(cx, cy), 0.9, i.isEven ? dotPaint : lightDot);
         }
         break;
 
@@ -469,46 +445,59 @@ class BottlePainter extends CustomPainter {
         canvas.drawRect(
           rect,
           Paint()
-            ..shader = LinearGradient(
+            ..shader = const LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [
-                const Color(0xFFE0F2FE).withValues(alpha: 0.65),
-                const Color(0xFFBAE0FD).withValues(alpha: 0.78),
-              ],
+              colors: [Color(0xFFDDF2FF), Color(0xFFAEDBFA), Color(0xFF7EC2F0)],
+              stops: [0.0, 0.48, 1.0],
             ).createShader(rect),
         );
-        // Lengkungan meniscus cekung halus di permukaan air
-        final meniscus = Path()
-          ..moveTo(rect.left, rect.top + 0.5)
-          ..quadraticBezierTo(
-            rect.center.dx,
-            rect.top + 4.5,
-            rect.right,
-            rect.top + 0.5,
-          );
-        canvas.drawPath(
-          meniscus,
-          Paint()
-            ..color = Colors.white.withValues(alpha: 0.72)
-            ..strokeWidth = 1.4
-            ..style = PaintingStyle.stroke,
+        canvas.drawRect(
+          Rect.fromLTWH(rect.left, rect.top + 1, rect.width, 2.2),
+          Paint()..color = Colors.white.withValues(alpha: 0.42),
         );
-        // Gelembung mikro halus
-        final bubblePaint = Paint()
-          ..color = Colors.white.withValues(alpha: 0.58)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.8;
-        final count = math.min(18, (rect.height / 9).round());
-        for (int i = 0; i < count; i++) {
-          final cx =
-              rect.left + 7 + rand.nextDouble() * math.max(8, rect.width - 14);
-          final cy =
-              rect.top + 6 + rand.nextDouble() * math.max(4, rect.height - 10);
+        _drawCylinderEdgeShade(canvas, rect);
+        if (rect.height > 22) {
+          final y1 = rect.top + rect.height * 0.36;
+          final wave = Path()
+            ..moveTo(rect.left + 4, y1)
+            ..quadraticBezierTo(
+              rect.left + rect.width * 0.32,
+              y1 - 2.4,
+              rect.left + rect.width * 0.54,
+              y1,
+            )
+            ..quadraticBezierTo(
+              rect.left + rect.width * 0.78,
+              y1 + 2.4,
+              rect.right - 4,
+              y1,
+            );
+          canvas.drawPath(
+            wave,
+            Paint()
+              ..color = Colors.white.withValues(alpha: 0.44)
+              ..strokeWidth = 1.0
+              ..style = PaintingStyle.stroke,
+          );
+        }
+        final bubbleCount = rect.height < 18 ? 3 : 9;
+        for (int i = 0; i < bubbleCount; i++) {
+          final cx = rect.left + 7 + rand.nextDouble() * math.max(8, rect.width - 14);
+          final cy = rect.top + 4 + rand.nextDouble() * math.max(3, rect.height - 8);
+          final r = 1.1 + rand.nextDouble() * 1.4;
           canvas.drawCircle(
             Offset(cx, cy),
-            1.1 + rand.nextDouble() * 1.3,
-            bubblePaint,
+            r,
+            Paint()..color = Colors.white.withValues(alpha: 0.35),
+          );
+          canvas.drawCircle(
+            Offset(cx, cy),
+            r,
+            Paint()
+              ..color = Colors.white.withValues(alpha: 0.72)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 0.45,
           );
         }
         break;
@@ -520,23 +509,39 @@ class BottlePainter extends CustomPainter {
             ..shader = const LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFFFDE68A), Color(0xFFEAB308)],
+              colors: [Color(0xFFFFF2B2), Color(0xFFEFC558), Color(0xFFCE9624)],
+              stops: [0.0, 0.52, 1.0],
             ).createShader(rect),
         );
+        canvas.drawRect(
+          Rect.fromLTWH(rect.left, rect.top + 1, rect.width, 1.8),
+          Paint()..color = Colors.white.withValues(alpha: 0.38),
+        );
+        _drawCylinderEdgeShade(canvas, rect);
         if (rect.height >= 3) {
-          final dropPaint = Paint()
-            ..color = const Color(0xFFFFFBEB).withValues(alpha: 0.72);
-          final count = math.min(14, (rect.width / 7).round());
+          final count = math.min(16, math.max(6, (rect.width / 5).round()));
           for (int i = 0; i < count; i++) {
-            final cx =
-                rect.left +
-                5 +
-                rand.nextDouble() * math.max(4, rect.width - 10);
-            final cy =
-                rect.bottom -
-                1.5 -
-                rand.nextDouble() * math.min(3.5, rect.height - 2);
-            canvas.drawCircle(Offset(cx, cy), 1.1, dropPaint);
+            final cx = rect.left + 5 + rand.nextDouble() * math.max(4, rect.width - 10);
+            final cy = rect.top + 1.5 + rand.nextDouble() * math.max(1.5, rect.height - 3);
+            final r = 1.1 + rand.nextDouble() * 1.1;
+            canvas.drawCircle(
+              Offset(cx, cy),
+              r,
+              Paint()..color = const Color(0xFFFFF0A8).withValues(alpha: 0.88),
+            );
+            canvas.drawCircle(
+              Offset(cx, cy),
+              r,
+              Paint()
+                ..color = const Color(0xFFA67617).withValues(alpha: 0.45)
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = 0.4,
+            );
+            canvas.drawCircle(
+              Offset(cx - r * 0.3, cy - r * 0.3),
+              r * 0.34,
+              Paint()..color = Colors.white.withValues(alpha: 0.9),
+            );
           }
         }
         break;
@@ -575,8 +580,8 @@ class BottlePainter extends CustomPainter {
     }
 
     final leaderPaint = Paint()
-      ..color = _glassOutline.withValues(alpha: 0.55)
-      ..strokeWidth = 0.9
+      ..color = AppColors.ink.withValues(alpha: 0.65)
+      ..strokeWidth = 1.0
       ..style = PaintingStyle.stroke;
 
     final badgeLeft = bottleRight + 14.0;
@@ -605,7 +610,7 @@ class BottlePainter extends CustomPainter {
       canvas.drawCircle(
         Offset(bottleRight, c.anchorY),
         2.0,
-        Paint()..color = _glassOutline,
+        Paint()..color = AppColors.ink,
       );
 
       final badgeRect = RRect.fromRectAndRadius(
@@ -621,7 +626,7 @@ class BottlePainter extends CustomPainter {
       canvas.drawRRect(
         badgeRect,
         Paint()
-          ..color = const Color(0xFFE2E6EE)
+          ..color = AppColors.border
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1,
       );
@@ -634,8 +639,8 @@ class BottlePainter extends CustomPainter {
     Offset start,
     Offset end,
     Paint paint, {
-    double dash = 4,
-    double gap = 3,
+    double dash = 3.5,
+    double gap = 2.5,
   }) {
     final dx = end.dx - start.dx;
     final total = dx.abs();

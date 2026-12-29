@@ -566,14 +566,14 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     final isLive = controller != null && controller.value.isInitialized;
 
     return Container(
-      height: 360,
+      height: 340,
       decoration: BoxDecoration(
-        color: isLive ? AppColors.ink : AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border, width: 1.2),
+        color: const Color(0xFF1E2430),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppColors.border, width: 1),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(17),
+        borderRadius: BorderRadius.circular(23),
         child: Stack(
           alignment: Alignment.center,
           children: [
@@ -660,18 +660,12 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
               ),
 
             if (isLive) ...[
-              // Bingkai fokus untuk mengarahkan label nilai gizi
+              // Siku fokus 4 sudut (autofocus corner brackets) sesuai referensi desain
               IgnorePointer(
-                child: Container(
-                  width: 240,
-                  height: 170,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.85),
-                      width: 1.6,
-                    ),
-                  ),
+                child: SizedBox(
+                  width: 244,
+                  height: 184,
+                  child: CustomPaint(painter: _CornerBracketsPainter()),
                 ),
               ),
               Positioned(
@@ -887,4 +881,57 @@ class _OverlayIconButton extends StatelessWidget {
       ),
     );
   }
+}
+
+class _CornerBracketsPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    const double len = 26;
+    const double r = 10;
+    final paint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.92)
+      ..strokeWidth = 3.0
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+
+    // Kiri atas
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, len)
+        ..lineTo(0, r)
+        ..quadraticBezierTo(0, 0, r, 0)
+        ..lineTo(len, 0),
+      paint,
+    );
+    // Kanan atas
+    canvas.drawPath(
+      Path()
+        ..moveTo(size.width - len, 0)
+        ..lineTo(size.width - r, 0)
+        ..quadraticBezierTo(size.width, 0, size.width, r)
+        ..lineTo(size.width, len),
+      paint,
+    );
+    // Kiri bawah
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, size.height - len)
+        ..lineTo(0, size.height - r)
+        ..quadraticBezierTo(0, size.height, r, size.height)
+        ..lineTo(len, size.height),
+      paint,
+    );
+    // Kanan bawah
+    canvas.drawPath(
+      Path()
+        ..moveTo(size.width - len, size.height)
+        ..lineTo(size.width - r, size.height)
+        ..quadraticBezierTo(size.width, size.height, size.width, size.height - r)
+        ..lineTo(size.width, size.height - len),
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import '../core/constants/app_colors.dart';
 import '../core/l10n/app_strings.dart';
 
-/// Navigasi bawah model kapsul melayang (floating pill) dengan target sentuh lega.
+/// Floating pill bottom navbar sesuai referensi: 5 kolom dengan tombol Pindai
+/// bulat hitam (#18181B) menonjol di tengah agar mudah dijangkau ibu jari.
 class AppBottomNav extends StatelessWidget {
   final int currentIndex;
   final AppStrings strings;
@@ -18,48 +19,98 @@ class AppBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final items = [
-      (Icons.home_outlined, Icons.home_rounded, strings.navHome),
-      (Icons.history_rounded, Icons.history_rounded, strings.navHistory),
-      (
-        Icons.qr_code_scanner_rounded,
-        Icons.qr_code_scanner_rounded,
-        strings.navSimulate,
-      ),
-      (Icons.menu_book_outlined, Icons.menu_book_rounded, strings.navInsight),
-      (Icons.person_outline_rounded, Icons.person_rounded, strings.navProfile),
-    ];
-
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
+        padding: const EdgeInsets.fromLTRB(14, 6, 14, 12),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+          height: 64,
+          padding: const EdgeInsets.symmetric(horizontal: 6),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(32),
-            border: Border.all(color: const Color(0xFFE3E7EE), width: 1),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: AppColors.border, width: 1),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.06),
-                blurRadius: 16,
-                offset: const Offset(0, 4),
+                color: const Color(0xFF0F172A).withValues(alpha: 0.09),
+                blurRadius: 24,
+                offset: const Offset(0, 10),
               ),
             ],
           ),
           child: Row(
             children: [
-              for (int i = 0; i < items.length; i++)
-                Expanded(
-                  child: _FloatingNavItem(
-                    icon: items[i].$1,
-                    selectedIcon: items[i].$2,
-                    label: items[i].$3,
-                    selected: currentIndex == i,
-                    onTap: () => onTap(i),
+              Expanded(
+                child: _NavTabButton(
+                  icon: Icons.home_outlined,
+                  activeIcon: Icons.home_rounded,
+                  label: strings.navHome,
+                  selected: currentIndex == 0,
+                  onTap: () => onTap(0),
+                ),
+              ),
+              Expanded(
+                child: _NavTabButton(
+                  icon: Icons.history_rounded,
+                  activeIcon: Icons.history_rounded,
+                  label: strings.navHistory,
+                  selected: currentIndex == 1,
+                  onTap: () => onTap(1),
+                ),
+              ),
+              Expanded(
+                child: Center(
+                  child: Semantics(
+                    button: true,
+                    selected: currentIndex == 2,
+                    label: strings.navSimulate,
+                    child: Material(
+                      color: AppColors.ink,
+                      shape: const CircleBorder(),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () => onTap(2),
+                        child: Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: currentIndex == 2
+                                ? Border.all(
+                                    color: AppColors.ink.withValues(alpha: 0.25),
+                                    width: 3,
+                                  )
+                                : null,
+                          ),
+                          child: const Icon(
+                            Icons.qr_code_scanner_rounded,
+                            size: 22,
+                            color: AppColors.surface,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
+              ),
+              Expanded(
+                child: _NavTabButton(
+                  icon: Icons.menu_book_outlined,
+                  activeIcon: Icons.menu_book_rounded,
+                  label: strings.navInsight,
+                  selected: currentIndex == 3,
+                  onTap: () => onTap(3),
+                ),
+              ),
+              Expanded(
+                child: _NavTabButton(
+                  icon: Icons.person_outline_rounded,
+                  activeIcon: Icons.person_rounded,
+                  label: strings.navProfile,
+                  selected: currentIndex == 4,
+                  onTap: () => onTap(4),
+                ),
+              ),
             ],
           ),
         ),
@@ -68,16 +119,16 @@ class AppBottomNav extends StatelessWidget {
   }
 }
 
-class _FloatingNavItem extends StatelessWidget {
+class _NavTabButton extends StatelessWidget {
   final IconData icon;
-  final IconData selectedIcon;
+  final IconData activeIcon;
   final String label;
   final bool selected;
   final VoidCallback onTap;
 
-  const _FloatingNavItem({
+  const _NavTabButton({
     required this.icon,
-    required this.selectedIcon,
+    required this.activeIcon,
     required this.label,
     required this.selected,
     required this.onTap,
@@ -85,42 +136,31 @@ class _FloatingNavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final color = selected ? AppColors.ink : const Color(0xFF94A3B8);
+
     return Semantics(
       button: true,
       selected: selected,
       label: label,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(26),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
+        borderRadius: BorderRadius.circular(999),
+        child: SizedBox(
+          height: 50,
           child: Column(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                curve: Curves.easeOut,
-                width: 38,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: selected ? AppColors.ink : Colors.transparent,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Icon(
-                  selected ? selectedIcon : icon,
-                  size: 20,
-                  color: selected ? AppColors.surface : AppColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 3),
+              Icon(selected ? activeIcon : icon, size: 21, color: color),
+              const SizedBox(height: 2),
               Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 10.5,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                  color: selected ? AppColors.ink : AppColors.textSecondary,
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w600,
+                  height: 1.0,
+                  color: color,
                 ),
               ),
             ],

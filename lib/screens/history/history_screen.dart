@@ -102,14 +102,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
               Column(
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
+                    padding: const EdgeInsets.fromLTRB(18, 2, 18, 12),
                     child: TextField(
                       controller: _searchCtrl,
                       onChanged: (value) => setState(() => _query = value),
                       decoration: InputDecoration(
                         hintText: s.search,
                         prefixIcon: const Icon(
-                          Icons.search,
+                          Icons.search_rounded,
                           size: 20,
                           color: AppColors.textSecondary,
                         ),
@@ -123,6 +123,21 @@ class _HistoryScreenState extends State<HistoryScreen> {
                               )
                             : null,
                         isDense: true,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(999),
+                          borderSide: const BorderSide(color: AppColors.border),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(999),
+                          borderSide: const BorderSide(color: AppColors.border),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(999),
+                          borderSide: const BorderSide(
+                            color: AppColors.ink,
+                            width: 1.3,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -213,10 +228,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                           ? s.avoidAddedSugar
                                           : '${pct.round()}% AHA';
 
+                                      final isLatest =
+                                          state.history.isNotEmpty &&
+                                          item.id == state.history.first.id;
+
                                       return Card(
                                         child: InkWell(
                                           borderRadius: BorderRadius.circular(
-                                            16,
+                                            22,
                                           ),
                                           onTap: () {
                                             state.openSimulation(item);
@@ -231,7 +250,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                             padding: const EdgeInsets.fromLTRB(
                                               10,
                                               10,
-                                              8,
+                                              10,
                                               10,
                                             ),
                                             child: Row(
@@ -239,8 +258,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                                 BottleVisualizer(
                                                   drink: item,
                                                   lang: state.lang,
-                                                  width: 72,
-                                                  height: 92,
+                                                  width: 58,
+                                                  height: 76,
                                                   showCallouts: false,
                                                   showScaleLabel: false,
                                                   showLegend: false,
@@ -252,31 +271,58 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                                         CrossAxisAlignment
                                                             .start,
                                                     children: [
+                                                      if (isLatest) ...[
+                                                        Container(
+                                                          padding:
+                                                              const EdgeInsets.symmetric(
+                                                                horizontal: 8,
+                                                                vertical: 2,
+                                                              ),
+                                                          decoration: BoxDecoration(
+                                                            color: AppColors
+                                                                .periwinkle,
+                                                            borderRadius:
+                                                                BorderRadius.circular(
+                                                                  999,
+                                                                ),
+                                                          ),
+                                                          child: Text(
+                                                            state.lang ==
+                                                                    AppLanguage
+                                                                        .id
+                                                                ? 'Terbaru'
+                                                                : 'Latest',
+                                                            style:
+                                                                const TextStyle(
+                                                                  fontSize: 9.5,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w700,
+                                                                  color:
+                                                                      AppColors
+                                                                          .ink,
+                                                                ),
+                                                          ),
+                                                        ),
+                                                        const SizedBox(
+                                                          height: 4,
+                                                        ),
+                                                      ],
                                                       Text(
                                                         item.name,
                                                         maxLines: 1,
                                                         overflow: TextOverflow
                                                             .ellipsis,
                                                         style: const TextStyle(
-                                                          fontSize: 15,
+                                                          fontSize: 13.5,
                                                           fontWeight:
-                                                              FontWeight.w600,
+                                                              FontWeight.w700,
                                                           color: AppColors.ink,
                                                         ),
                                                       ),
                                                       const SizedBox(height: 3),
                                                       Text(
-                                                        '${item.servingSizeMl.toStringAsFixed(0)} mL · $sugarText',
-                                                        style: const TextStyle(
-                                                          fontSize: 13,
-                                                          fontWeight:
-                                                              FontWeight.w600,
-                                                          color: AppColors.ink,
-                                                        ),
-                                                      ),
-                                                      const SizedBox(height: 4),
-                                                      Text(
-                                                        '$pctText · ${_formatDate(item.createdAt)}',
+                                                        '${item.servingSizeMl.toStringAsFixed(0)} ml · ${_formatDate(item.createdAt)}',
                                                         style: const TextStyle(
                                                           fontSize: 11.5,
                                                           color: AppColors
@@ -286,6 +332,30 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                                     ],
                                                   ),
                                                 ),
+                                                const SizedBox(width: 8),
+                                                Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.end,
+                                                  children: [
+                                                    Text(
+                                                      sugarText,
+                                                      style: const TextStyle(
+                                                        fontSize: 14,
+                                                        fontWeight:
+                                                            FontWeight.w700,
+                                                        color: AppColors.ink,
+                                                      ),
+                                                    ),
+                                                    Text(
+                                                      pctText,
+                                                      style: const TextStyle(
+                                                        fontSize: 10.5,
+                                                        color: AppColors
+                                                            .textSecondary,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
                                                 IconButton(
                                                   tooltip:
                                                       state.lang ==
@@ -294,9 +364,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                                       : 'Delete',
                                                   icon: const Icon(
                                                     Icons.delete_outline,
-                                                    size: 19,
-                                                    color:
-                                                        AppColors.textSecondary,
+                                                    size: 18,
+                                                    color: Color(0xFF94A3B8),
                                                   ),
                                                   onPressed: () =>
                                                       _confirmDelete(
@@ -305,12 +374,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                                         item.id,
                                                         item.name,
                                                       ),
-                                                ),
-                                                const Icon(
-                                                  Icons.chevron_right,
-                                                  size: 20,
-                                                  color:
-                                                      AppColors.textSecondary,
                                                 ),
                                               ],
                                             ),

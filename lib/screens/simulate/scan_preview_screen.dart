@@ -76,22 +76,23 @@ class _ScanPreviewScreenState extends State<ScanPreviewScreen> {
         File(photoPath).existsSync();
 
     return Scaffold(
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        leadingWidth: 60,
+        leadingWidth: 62,
         leading: Padding(
-          padding: const EdgeInsets.only(left: 12),
+          padding: const EdgeInsets.only(left: 16),
           child: Center(
             child: Material(
               color: AppColors.surface,
               shape: const CircleBorder(
-                side: BorderSide(color: Color(0xFFE3E7EE)),
+                side: BorderSide(color: AppColors.border),
               ),
               child: InkWell(
                 customBorder: const CircleBorder(),
                 onTap: () => Navigator.of(context).pop(),
                 child: const SizedBox(
-                  width: 38,
-                  height: 38,
+                  width: 40,
+                  height: 40,
                   child: Icon(
                     Icons.arrow_back_ios_new_rounded,
                     size: 16,
@@ -105,179 +106,211 @@ class _ScanPreviewScreenState extends State<ScanPreviewScreen> {
         title: Text(s.previewTitle),
       ),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+        top: false,
+        child: Column(
           children: [
-            if (hasPreviewPhoto) ...[
-              Card(
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Image.file(
-                      File(photoPath),
-                      height: 190,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                    ),
-                    if (widget.parseWarnings.isNotEmpty ||
-                        widget.scanStatusNote != null)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 10,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (widget.scanStatusNote != null)
-                              Text(
-                                widget.scanStatusNote!,
-                                style: const TextStyle(
-                                  fontSize: 11.5,
-                                  color: AppColors.textSecondary,
-                                  height: 1.4,
-                                ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(18, 6, 18, 16),
+                children: [
+                  if (hasPreviewPhoto) ...[
+                    Card(
+                      clipBehavior: Clip.antiAlias,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Image.file(
+                            File(photoPath),
+                            height: 164,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                          ),
+                          if (widget.parseWarnings.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  for (final warn in widget.parseWarnings)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 2),
+                                      child: Text(
+                                        '• $warn',
+                                        style: const TextStyle(
+                                          fontSize: 11.5,
+                                          color: Color(0xFF9A3412),
+                                          height: 1.35,
+                                        ),
+                                      ),
+                                    ),
+                                ],
                               ),
-                            for (final warn in widget.parseWarnings)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 2),
-                                child: Text(
-                                  '• $warn',
-                                  style: const TextStyle(
-                                    fontSize: 11.5,
-                                    color: Color(0xFF9A3412),
-                                    height: 1.35,
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+
+                  // Kartu Ringkasan Angka Label dengan Grid 2x2 Bersih
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _draft.name,
+                            style: const TextStyle(
+                              fontSize: 16.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.ink,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            isId
+                                ? 'Per sajian ${_fmtNum(_draft.servingSizeMl, state.lang, decimals: 0)} ml · ketuk Edit bila perlu disesuaikan'
+                                : 'Per serving ${_fmtNum(_draft.servingSizeMl, state.lang, decimals: 0)} ml · tap Edit to adjust',
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 12),
+                            child: Divider(),
+                          ),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _MetricBox(
+                                  label: s.sugarLabel,
+                                  value: AhaCalculator.formatSugar(
+                                    _draft.sugarG,
+                                    state.unit,
+                                    lang: state.lang,
                                   ),
                                 ),
                               ),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-            ],
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _draft.name,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.ink,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      isId
-                          ? 'Ketuk Edit bila ada angka yang perlu disesuaikan.'
-                          : 'Tap Edit if any number needs adjustment.',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 14),
-                      child: Divider(),
-                    ),
-                    _InfoRow(
-                      label: s.servingLabel,
-                      value:
-                          '${_fmtNum(_draft.servingSizeMl, state.lang, decimals: 0)} mL',
-                    ),
-                    _InfoRow(
-                      label: s.sugarLabel,
-                      value: AhaCalculator.formatSugar(
-                        _draft.sugarG,
-                        state.unit,
-                        lang: state.lang,
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: _MetricBox(
+                                  label: s.energyLabel,
+                                  value:
+                                      '${_fmtNum(_draft.energyKcal, state.lang, decimals: 0)} kkal',
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _MetricBox(
+                                  label: s.sodiumLabel,
+                                  value:
+                                      '${_fmtNum(_draft.sodiumMg, state.lang, decimals: 0)} mg',
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: _MetricBox(
+                                  label: s.satFatLabel,
+                                  value:
+                                      '${_fmtNum(_draft.satFatG, state.lang)} g',
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
                     ),
-                    _InfoRow(
-                      label: s.energyLabel,
-                      value:
-                          '${_fmtNum(_draft.energyKcal, state.lang, decimals: 0)} kkal',
-                    ),
-                    _InfoRow(
-                      label: s.sodiumLabel,
-                      value:
-                          '${_fmtNum(_draft.sodiumMg, state.lang, decimals: 0)} mg',
-                    ),
-                    _InfoRow(
-                      label: s.satFatLabel,
-                      value: '${_fmtNum(_draft.satFatG, state.lang)} g',
-                    ),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 12),
-                      child: Divider(),
-                    ),
-                    Text(
-                      s.ingredientsLabel,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textSecondary,
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Kartu Komposisi dengan Chip Pil Bersih
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            s.ingredientsLabel,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.ink,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          if (_draft.ingredients.isEmpty)
+                            Text(
+                              isId ? 'Belum terisi.' : 'Not listed.',
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                color: AppColors.textSecondary,
+                              ),
+                            )
+                          else
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: [
+                                for (final item in _draft.ingredients)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 6,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.background,
+                                      borderRadius: BorderRadius.circular(999),
+                                      border: Border.all(
+                                        color: AppColors.border,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      item,
+                                      style: const TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.ink,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      _draft.ingredients.isEmpty
-                          ? (isId ? 'Belum diisi.' : 'Not provided.')
-                          : [
-                              for (
-                                int i = 0;
-                                i < _draft.ingredients.length;
-                                i++
-                              )
-                                '${i + 1}. ${_draft.ingredients[i]}',
-                            ].join('\n'),
-                      style: const TextStyle(
-                        fontSize: 13.5,
-                        color: AppColors.ink,
-                        height: 1.5,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      _draft.hasWaterInIngredients
-                          ? (isId
-                                ? 'Air terdeteksi pada urutan #${_draft.waterRank} (akan digambar sebagai estimasi).'
-                                : 'Water detected at #${_draft.waterRank} (will render as estimated layer).')
-                          : s.noWaterNote,
-                      style: const TextStyle(
-                        fontSize: 11.5,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _openEdit,
-                    icon: const Icon(Icons.edit_outlined, size: 17),
-                    label: Text(s.edit),
+
+            // Sticky Bottom Bar: Edit & Simulasikan
+            Container(
+              padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
+              color: AppColors.background,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: _openEdit,
+                      child: Text(s.edit),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () => _simulate(state),
-                    child: Text(s.btnSimulate),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () => _simulate(state),
+                      child: Text(s.btnSimulate),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         ),
@@ -286,32 +319,36 @@ class _ScanPreviewScreenState extends State<ScanPreviewScreen> {
   }
 }
 
-class _InfoRow extends StatelessWidget {
+class _MetricBox extends StatelessWidget {
   final String label;
   final String value;
 
-  const _InfoRow({required this.label, required this.value});
+  const _MetricBox({required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Row(
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.soft,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Text(
-              label,
-              style: const TextStyle(
-                fontSize: 13.5,
-                color: AppColors.textSecondary,
-              ),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 11,
+              color: AppColors.textSecondary,
             ),
           ),
+          const SizedBox(height: 3),
           Text(
             value,
             style: const TextStyle(
-              fontSize: 13.5,
-              fontWeight: FontWeight.w600,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
               color: AppColors.ink,
             ),
           ),

@@ -9,6 +9,7 @@ class SegmentItem<T> {
   const SegmentItem({required this.value, required this.label});
 }
 
+/// Switch pil tersegmentasi sesuai desain referensi (pil aktif hitam #18181B).
 class SegmentedToggle<T> extends StatelessWidget {
   final List<SegmentItem<T>> items;
   final T selectedValue;
@@ -26,11 +27,11 @@ class SegmentedToggle<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(3),
+      padding: EdgeInsets.all(compact ? 3 : 4),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: compact ? AppColors.segmentTrack : AppColors.surface,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: AppColors.border),
+        border: compact ? null : Border.all(color: AppColors.border, width: 1),
       ),
       child: Row(
         mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
@@ -77,16 +78,14 @@ class _SegmentButton extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
+        curve: Curves.easeOut,
         padding: EdgeInsets.symmetric(
-          horizontal: compact ? 12 : 14,
-          vertical: compact ? 6 : 9,
+          horizontal: compact ? 11 : 14,
+          vertical: compact ? 5.5 : 8.5,
         ),
         decoration: BoxDecoration(
-          color: selected ? AppColors.surface : Colors.transparent,
+          color: selected ? AppColors.ink : Colors.transparent,
           borderRadius: BorderRadius.circular(999),
-          border: selected
-              ? Border.all(color: AppColors.border, width: 1)
-              : null,
         ),
         alignment: Alignment.center,
         child: Text(
@@ -94,9 +93,9 @@ class _SegmentButton extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            fontSize: compact ? 11.5 : 13,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-            color: selected ? AppColors.ink : AppColors.textSecondary,
+            fontSize: compact ? 11 : 12.5,
+            fontWeight: FontWeight.w600,
+            color: selected ? AppColors.surface : AppColors.textSecondary,
           ),
         ),
       ),

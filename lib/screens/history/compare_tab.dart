@@ -100,34 +100,33 @@ class CompareTab extends StatelessWidget {
     );
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      padding: const EdgeInsets.fromLTRB(18, 4, 18, 28),
       children: [
-        // Pemilih 2 produk
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              children: [
-                _DrinkPicker(
-                  label: s.selectDrinkA,
-                  value: first.id,
-                  items: history,
-                  onChanged: (id) {
-                    if (id != null) state.setCompareSelection(firstId: id);
-                  },
-                ),
-                const SizedBox(height: 10),
-                _DrinkPicker(
-                  label: s.selectDrinkB,
-                  value: second.id,
-                  items: history,
-                  onChanged: (id) {
-                    if (id != null) state.setCompareSelection(secondId: id);
-                  },
-                ),
-              ],
+        // Pemilih 2 produk berdampingan sesuai referensi desain
+        Row(
+          children: [
+            Expanded(
+              child: _DrinkPicker(
+                label: s.selectDrinkA,
+                value: first.id,
+                items: history,
+                onChanged: (id) {
+                  if (id != null) state.setCompareSelection(firstId: id);
+                },
+              ),
             ),
-          ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _DrinkPicker(
+                label: s.selectDrinkB,
+                value: second.id,
+                items: history,
+                onChanged: (id) {
+                  if (id != null) state.setCompareSelection(secondId: id);
+                },
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 12),
 
@@ -330,12 +329,35 @@ class CompareTab extends StatelessWidget {
                   padding: EdgeInsets.symmetric(vertical: 10),
                   child: Divider(),
                 ),
-                Text(
-                  '${s.compareDiffLabel} ${s.sugarLabel.toLowerCase()}: $diffText',
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.ink,
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.butter.withValues(alpha: 0.55),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        '${s.compareDiffLabel} ${s.sugarLabel.toLowerCase()}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      Text(
+                        diffText,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.ink,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -362,46 +384,40 @@ class _DrinkPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(
-          width: 78,
-          child: Text(
-            label,
-            style: const TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textSecondary,
-            ),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textSecondary,
           ),
         ),
-        Expanded(
-          child: DropdownButtonFormField<String>(
-            // Key memastikan pilihan dropdown ikut sinkron saat data Firestore berubah
-            key: ValueKey('$label-$value-${items.length}'),
-            initialValue: value,
-            isExpanded: true,
-            decoration: const InputDecoration(
-              isDense: true,
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 10,
-              ),
-            ),
-            items: [
-              for (final item in items)
-                DropdownMenuItem<String>(
-                  value: item.id,
-                  child: Text(
-                    '${item.name} (${item.servingSizeMl.toStringAsFixed(0)} mL)',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13),
-                  ),
-                ),
-            ],
-            onChanged: onChanged,
+        const SizedBox(height: 5),
+        DropdownButtonFormField<String>(
+          // Key memastikan pilihan dropdown ikut sinkron saat data Firestore berubah
+          key: ValueKey('$label-$value-${items.length}'),
+          initialValue: value,
+          isExpanded: true,
+          decoration: const InputDecoration(
+            isDense: true,
+            contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           ),
+          items: [
+            for (final item in items)
+              DropdownMenuItem<String>(
+                value: item.id,
+                child: Text(
+                  item.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12.5),
+                ),
+              ),
+          ],
+          onChanged: onChanged,
         ),
       ],
     );
