@@ -126,37 +126,60 @@ class LabelDetectorService {
     final upright = img.bakeOrientation(decoded);
     final letterbox = _buildLetterbox(upright, inputSize);
 
-    // Susun input tensor Float32 [1, 640, 640, 3] dengan normalisasi RGB 0..1
-    final input = List.generate(
-      1,
-      (_) => List.generate(
-        inputSize,
-        (y) => List.generate(inputSize, (x) {
-          final pixel = letterbox.canvas.getPixel(x, y);
-          return [pixel.r / 255.0, pixel.g / 255.0, pixel.b / 255.0];
-        }),
-      ),
-    );
-
+    // Deteksi otomatis layout tensor input: NCHW [1, 3, 640, 640] (LiteRT) vs NHWC [1, 640, 640, 3]
+    final inShape = _interpreter!.getInputTensor(0).shape;
     final outShape = _interpreter!.getOutputTensor(0).shape;
-    if (outShape.length != 3) {
-      debugPrint('[YOLO TFLITE] Bentuk output tidak dikenali: $outShape');
+    if (inShape.length != 4 || outShape.length != 3) {
+      debugPrint('[YOLO TFLITE] Bentuk tensor tidak dikenali: in=$inShape out=$outShape');
       return const LabelCropResult();
     }
 
+    final isNchw = inShape[1] == 3;
+    final inputBuffer = Float32List(1 * 3 * inputSize * inputSize);
+    final planeSize = inputSize * inputSize;
+
+    if (isNchw) {
+      // Tata letak NCHW [1, 3, H, W] standar export Ultralytics LiteRT
+      for (int y = 0; y < inputSize; y++) {
+        final rowOffset = y * inputSize;
+        for (int x = 0; x < inputSize; x++) {
+          final pixel = letterbox.canvas.getPixel(x, y);
+          final idx = rowOffset + x;
+          inputBuffer[idx] = pixel.r / 255.0;
+          inputBuffer[planeSize + idx] = pixel.g / 255.0;
+          inputBuffer[2 * planeSize + idx] = pixel.b / 255.0;
+        }
+      }
+    } else {
+      // Tata letak NHWC [1, H, W, 3] standar TFLite klasik
+      int idx = 0;
+      for (int y = 0; y < inputSize; y++) {
+        for (int x = 0; x < inputSize; x++) {
+          final pixel = letterbox.canvas.getPixel(x, y);
+          inputBuffer[idx++] = pixel.r / 255.0;
+          inputBuffer[idx++] = pixel.g / 255.0;
+          inputBuffer[idx++] = pixel.b / 255.0;
+        }
+      }
+    }
+
+    final input = inputBuffer.reshape(inShape);
+
     final dim1 = outShape[1];
     final dim2 = outShape[2];
-    final output = List.generate(
-      1,
-      (_) => List.generate(dim1, (_) => List<double>.filled(dim2, 0.0)),
-    );
+    final outputBuffer = Float32List(1 * dim1 * dim2);
+    final output = outputBuffer.reshape(outShape);
 
     final stopwatch = Stopwatch()..start();
     _interpreter!.run(input, output);
     stopwatch.stop();
 
+    debugPrint(
+      '[YOLO TFLITE] OK in=$inShape out=$outShape time=${stopwatch.elapsedMilliseconds}ms',
+    );
+
     final detections = _decodeYoloOutput(
-      matrix: output[0],
+      matrix: output[0] as List<dynamic>,
       dim1: dim1,
       dim2: dim2,
       letterbox: letterbox,
@@ -241,7 +264,7 @@ class LabelDetectorService {
 
   /// Mendukung output YOLO bentuk [1, 6, 8400] (channels-first) maupun [1, 8400, 6].
   List<LabelDetection> _decodeYoloOutput({
-    required List<List<double>> matrix,
+    required List<dynamic> matrix,
     required int dim1,
     required int dim2,
     required _LetterboxInfo letterbox,
@@ -253,8 +276,9 @@ class LabelDetectorService {
     final numBoxes = channelsFirst ? dim2 : dim1;
     if (numChannels < 6) return const [];
 
-    double readVal(int channel, int boxIdx) =>
-        channelsFirst ? matrix[channel][boxIdx] : matrix[boxIdx][channel];
+    double readVal(int channel, int boxIdx) => channelsFirst
+        ? (matrix[channel][boxIdx] as num).toDouble()
+        : (matrix[boxIdx][channel] as num).toDouble();
 
     // Cek apakah koordinat model dalam skala 0..1 atau piksel 0..640
     double maxCoord = 0.0;
