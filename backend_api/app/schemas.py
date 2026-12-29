@@ -184,6 +184,6 @@ class PasswordResetResponse(BaseModel):
     """Konfirmasi pengiriman email reset kata sandi (tautan tidak pernah dikembalikan ke client)."""
     email: str
     sent: bool
-    mode: str = Field(description="smtp_html")
+    mode: str = Field(description="resend_html | smtp_html")
     message: str
 

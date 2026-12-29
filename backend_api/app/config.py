@@ -79,7 +79,8 @@ class Settings:
     @property
     def is_password_reset_email_configured(self) -> bool:
         cred_path = self.resolved_firebase_service_account_path
-        return bool(self.is_smtp_configured and cred_path is not None and cred_path.is_file())
+        has_transport = self.is_email_configured or self.is_smtp_configured
+        return bool(has_transport and cred_path is not None and cred_path.is_file())
 
 
 settings = Settings()

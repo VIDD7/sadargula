@@ -5,6 +5,7 @@ import time
 from typing import Dict
 import httpx
 from app.config import settings
+from app.email_templates import build_verification_otp_email
 from app.schemas import SendVerificationResponse, VerifyCodeResponse
 
 CODE_TTL_SECONDS = 300        # Masa berlaku OTP: 5 menit
@@ -42,20 +43,11 @@ def _prune_expired(now: float) -> None:
 
 
 def _send_via_resend(email: str, code: str, lang: str) -> None:
-    if lang == "en":
-        subject = "SadarGula Email Verification Code"
-        text = (
-            f"Your SadarGula verification code is: {code}\n\n"
-            f"This code expires in {CODE_TTL_SECONDS // 60} minutes. "
-            "If you did not request it, you can ignore this email."
-        )
-    else:
-        subject = "Kode Verifikasi Email SadarGula"
-        text = (
-            f"Kode verifikasi email SadarGula kamu adalah: {code}\n\n"
-            f"Kode ini berlaku selama {CODE_TTL_SECONDS // 60} menit. "
-            "Abaikan email ini jika kamu tidak memintanya."
-        )
+    subject, plain_text, html_body = build_verification_otp_email(
+        code=code,
+        expires_minutes=CODE_TTL_SECONDS // 60,
+        lang=lang,
+    )
 
     headers = {
         "Authorization": f"Bearer {settings.resend_api_key}",
@@ -65,7 +57,8 @@ def _send_via_resend(email: str, code: str, lang: str) -> None:
         "from": settings.resend_from_email,
         "to": [email],
         "subject": subject,
-        "text": text,
+        "text": plain_text,
+        "html": html_body,
     }
 
     try:

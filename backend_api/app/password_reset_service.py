@@ -7,6 +7,8 @@ import ssl
 import time
 from typing import Dict
 
+import httpx
+
 from app.config import settings
 from app.email_templates import build_password_reset_email
 from app.schemas import PasswordResetResponse
@@ -63,6 +65,45 @@ def _generate_firebase_reset_link(email: str) -> str | None:
         logger.warning("Gagal membuat tautan reset Firebase: %s", exc)
         raise PasswordResetError(
             "Gagal membuat tautan atur ulang kata sandi.",
+            status_code=502,
+        ) from exc
+
+
+def _send_via_resend(
+    *,
+    recipient_email: str,
+    subject: str,
+    plain_text: str,
+    html_body: str,
+    lang: str,
+) -> None:
+    """Mengirim email HTML minimalis melalui Resend API."""
+    headers = {
+        "Authorization": f"Bearer {settings.resend_api_key}",
+        "Content-Type": "application/json",
+    }
+    body = {
+        "from": settings.resend_from_email,
+        "to": [recipient_email],
+        "subject": subject,
+        "text": plain_text,
+        "html": html_body,
+    }
+
+    try:
+        with httpx.Client(timeout=15.0) as client:
+            response = client.post(
+                "https://api.resend.com/emails",
+                headers=headers,
+                json=body,
+            )
+            response.raise_for_status()
+    except Exception as exc:
+        logger.warning("Gagal mengirim email reset via Resend: %s", exc)
+        raise PasswordResetError(
+            "Gagal mengirim email melalui Resend. Periksa RESEND_API_KEY dan RESEND_FROM_EMAIL di .env."
+            if lang == "id"
+            else "Failed to send email via Resend. Check RESEND_API_KEY and RESEND_FROM_EMAIL in .env.",
             status_code=502,
         ) from exc
 
@@ -147,6 +188,9 @@ def send_themed_password_reset_email(
     reset_link = _generate_firebase_reset_link(email)
     _last_reset_sent_at[email] = now
 
+    use_resend = settings.is_email_configured
+    active_mode = "resend_html" if use_resend else "smtp_html"
+
     # Praktik keamanan anti-account-enumeration: jangan bocorkan apakah email terdaftar atau tidak
     neutral_msg = (
         "Jika email terdaftar, tautan atur ulang kata sandi telah dikirim."
@@ -158,7 +202,7 @@ def send_themed_password_reset_email(
         return PasswordResetResponse(
             email=email,
             sent=True,
-            mode="smtp_html",
+            mode=active_mode,
             message=neutral_msg,
         )
 
@@ -167,16 +211,25 @@ def send_themed_password_reset_email(
         reset_link=reset_link,
         lang=lang,
     )
-    _send_via_smtp(
-        recipient_email=email,
-        subject=subject,
-        plain_text=plain_text,
-        html_body=html_body,
-    )
+    if use_resend:
+        _send_via_resend(
+            recipient_email=email,
+            subject=subject,
+            plain_text=plain_text,
+            html_body=html_body,
+            lang=lang,
+        )
+    else:
+        _send_via_smtp(
+            recipient_email=email,
+            subject=subject,
+            plain_text=plain_text,
+            html_body=html_body,
+        )
 
     return PasswordResetResponse(
         email=email,
         sent=True,
-        mode="smtp_html",
+        mode=active_mode,
         message=neutral_msg,
     )
