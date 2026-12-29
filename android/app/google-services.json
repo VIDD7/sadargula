@@ -12,7 +12,20 @@
           "package_name": "com.sadargula.sadargula"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "967892163863-t86k7cu5ck66vq0m7vl31dbmcjipvrrs.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.sadargula.sadargula",
+            "certificate_hash": "c807e5efc8c25080204b0e1b4a2801ff1cae4dc4"
+          }
+        },
+        {
+          "client_id": "967892163863-1bjni0ob168i3gcn06gsq1i21vtqnkro.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBQKSm9UA5mJBcvQ2U6zejsoh9PKaVZjbM"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "967892163863-1bjni0ob168i3gcn06gsq1i21vtqnkro.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

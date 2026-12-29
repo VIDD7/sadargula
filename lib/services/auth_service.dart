@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 import '../models/user_profile.dart';
 
@@ -15,11 +16,61 @@ class AuthException implements Exception {
 class AuthService {
   AuthService({FirebaseAuth? auth}) : _auth = auth ?? FirebaseAuth.instance;
 
+  /// Web OAuth Client ID (client_type: 3) dari google-services.json agar Android
+  /// Credential Manager mengembalikan ID Token yang valid untuk Firebase Auth.
+  static const String _googleServerClientId =
+      '967892163863-1bjni0ob168i3gcn06gsq1i21vtqnkro.apps.googleusercontent.com';
+
+  static Future<void>? _googleInitFuture;
+
   final FirebaseAuth _auth;
 
   User? get currentUser => _auth.currentUser;
 
   Stream<User?> get authStateChanges => _auth.authStateChanges();
+
+  Future<void> _ensureGoogleInitialized() {
+    return _googleInitFuture ??= GoogleSignIn.instance.initialize(
+      serverClientId: _googleServerClientId,
+    );
+  }
+
+  /// Masuk menggunakan akun Google melalui Credential Manager lalu tukar ID Token ke Firebase Auth.
+  /// Mengembalikan `null` jika pengguna membatalkan pemilih akun Google.
+  Future<UserCredential?> signInWithGoogle({
+    AppLanguage language = AppLanguage.id,
+  }) async {
+    final isId = language == AppLanguage.id;
+    try {
+      await _ensureGoogleInitialized();
+      final googleUser = await GoogleSignIn.instance.authenticate();
+      final idToken = googleUser.authentication.idToken;
+
+      if (idToken == null || idToken.isEmpty) {
+        throw AuthException(
+          'missing-google-id-token',
+          isId
+              ? 'Token autentikasi Google tidak ditemukan. Coba lagi.'
+              : 'Google authentication token is missing. Please try again.',
+        );
+      }
+
+      final credential = GoogleAuthProvider.credential(idToken: idToken);
+      return await _auth.signInWithCredential(credential);
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        return null;
+      }
+      throw AuthException(
+        'google-sign-in-${e.code.name}',
+        isId
+            ? 'Gagal masuk dengan Google (${e.code.name}). Pastikan akun Google aktif di perangkat.'
+            : 'Google sign-in failed (${e.code.name}). Check your Google account on this device.',
+      );
+    } on FirebaseAuthException catch (e) {
+      throw AuthException(e.code, _mapAuthError(e.code, language));
+    }
+  }
 
   Future<UserCredential> registerWithEmail({
     required String email,
@@ -51,7 +102,16 @@ class AuthService {
     }
   }
 
-  Future<void> signOut() => _auth.signOut();
+  Future<void> signOut() async {
+    if (_googleInitFuture != null) {
+      try {
+        await GoogleSignIn.instance.signOut();
+      } catch (_) {
+        // Abaikan bila sesi Google belum aktif atau berjalan di test environment.
+      }
+    }
+    await _auth.signOut();
+  }
 
   Future<void> sendPasswordResetEmail({
     required String email,

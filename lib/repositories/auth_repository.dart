@@ -8,12 +8,14 @@ class AuthSessionResult {
   final String email;
   final UserProfile? profile;
   final bool emailVerified;
+  final String? suggestedName;
 
   const AuthSessionResult({
     required this.uid,
     required this.email,
     required this.profile,
     required this.emailVerified,
+    this.suggestedName,
   });
 
   bool get needsProfileSetup => profile == null;
@@ -40,7 +42,12 @@ class AuthRepository {
     final user = _authService.currentUser;
     if (user == null) return null;
 
-    return _buildSessionResult(uid: user.uid, authEmail: user.email ?? '');
+    return _buildSessionResult(
+      uid: user.uid,
+      authEmail: user.email ?? '',
+      providerEmailVerified: user.emailVerified,
+      suggestedName: user.displayName,
+    );
   }
 
   Future<AuthSessionResult> register({
@@ -94,12 +101,41 @@ class AuthRepository {
     return _buildSessionResult(
       uid: user.uid,
       authEmail: user.email ?? email.trim(),
+      providerEmailVerified: user.emailVerified,
+      suggestedName: user.displayName,
+    );
+  }
+
+  /// Masuk dengan akun Google. Mengembalikan `null` jika pengguna menutup dialog pilihan akun.
+  Future<AuthSessionResult?> loginWithGoogle({
+    AppLanguage language = AppLanguage.id,
+  }) async {
+    final credential = await _authService.signInWithGoogle(language: language);
+    if (credential == null) return null;
+
+    final user = credential.user;
+    if (user == null) {
+      throw AuthException(
+        'null-user',
+        language == AppLanguage.id
+            ? 'Login Google berhasil, tetapi data sesi tidak ditemukan.'
+            : 'Google sign-in succeeded, but session data is unavailable.',
+      );
+    }
+
+    return _buildSessionResult(
+      uid: user.uid,
+      authEmail: user.email ?? '',
+      providerEmailVerified: true,
+      suggestedName: user.displayName,
     );
   }
 
   Future<AuthSessionResult> _buildSessionResult({
     required String uid,
     required String authEmail,
+    bool providerEmailVerified = false,
+    String? suggestedName,
   }) async {
     final doc = await _firestoreService.getUserSessionData(uid);
     if (doc == null) {
@@ -107,12 +143,14 @@ class AuthRepository {
         uid: uid,
         email: authEmail,
         profile: null,
-        emailVerified: false,
+        emailVerified: providerEmailVerified,
+        suggestedName: suggestedName,
       );
     }
 
     final cleanAuthEmail = authEmail.trim();
     final profile = doc.profile;
+    final verified = doc.emailVerified || providerEmailVerified;
     if (profile != null &&
         cleanAuthEmail.isNotEmpty &&
         cleanAuthEmail.toLowerCase() != profile.email.trim().toLowerCase()) {
@@ -126,6 +164,7 @@ class AuthRepository {
         email: cleanAuthEmail,
         profile: profile.copyWith(email: cleanAuthEmail, emailVerified: true),
         emailVerified: true,
+        suggestedName: suggestedName,
       );
     }
 
@@ -135,7 +174,8 @@ class AuthRepository {
           ? cleanAuthEmail
           : (profile?.email ?? ''),
       profile: profile,
-      emailVerified: doc.emailVerified,
+      emailVerified: verified,
+      suggestedName: suggestedName,
     );
   }
 

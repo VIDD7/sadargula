@@ -5,6 +5,7 @@ import '../../core/constants/app_colors.dart';
 import '../../models/user_profile.dart';
 import '../../providers/app_state.dart';
 import '../../services/auth_service.dart';
+import '../../widgets/google_sign_in_button.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -20,7 +21,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
   bool _obscurePassword = true;
   bool _isLoading = false;
+  bool _isGoogleLoading = false;
   String? _errorMessage;
+
+  bool get _isBusy => _isLoading || _isGoogleLoading;
 
   @override
   void dispose() {
@@ -74,6 +78,36 @@ class _LoginScreenState extends State<LoginScreen> {
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
+      }
+    }
+  }
+
+  Future<void> _signInWithGoogle() async {
+    final appState = context.read<AppState>();
+    final isId = appState.lang == AppLanguage.id;
+
+    setState(() {
+      _isGoogleLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final signedIn = await appState.loginWithGoogle();
+      if (!mounted || !signedIn) return;
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      setState(() => _errorMessage = e.message);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = isId
+            ? 'Gagal masuk dengan Google. Periksa koneksi internet dan coba lagi.'
+            : 'Google sign-in failed. Check your connection and try again.';
+      });
+    } finally {
+      if (mounted) {
+        setState(() => _isGoogleLoading = false);
       }
     }
   }
@@ -274,7 +308,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           ],
                           const SizedBox(height: 16),
                           ElevatedButton(
-                            onPressed: _isLoading ? null : _submit,
+                            onPressed: _isBusy ? null : _submit,
                             child: _isLoading
                                 ? const SizedBox(
                                     width: 18,
@@ -285,6 +319,16 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ),
                                   )
                                 : Text(isId ? 'Masuk' : 'Sign In'),
+                          ),
+                          const SizedBox(height: 14),
+                          AuthOrDivider(label: isId ? 'atau' : 'or'),
+                          const SizedBox(height: 14),
+                          GoogleSignInButton(
+                            label: isId
+                                ? 'Lanjutkan dengan Google'
+                                : 'Continue with Google',
+                            isLoading: _isGoogleLoading,
+                            onPressed: _isBusy ? null : _signInWithGoogle,
                           ),
                         ],
                       ),
@@ -302,7 +346,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                       TextButton(
-                        onPressed: _isLoading
+                        onPressed: _isBusy
                             ? null
                             : () {
                                 Navigator.of(context).push(

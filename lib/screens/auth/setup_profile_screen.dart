@@ -28,7 +28,12 @@ class _SetupProfileScreenState extends State<SetupProfileScreen> {
   @override
   void initState() {
     super.initState();
-    _language = context.read<AppState>().lang;
+    final state = context.read<AppState>();
+    _language = state.lang;
+    final suggested = state.pendingDisplayName;
+    if (suggested != null && suggested.isNotEmpty) {
+      _nameCtrl.text = suggested;
+    }
   }
 
   @override

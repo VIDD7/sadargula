@@ -41,6 +41,7 @@ class AppState extends ChangeNotifier {
   bool _needsProfileSetup = false;
   String? _pendingAuthUid;
   String? _pendingAuthEmail;
+  String? _pendingDisplayName;
   String? _authInitError;
 
   int _currentTabIndex = 0;
@@ -84,6 +85,7 @@ class AppState extends ChangeNotifier {
   bool get needsEmailVerification => _needsEmailVerification;
   bool get needsProfileSetup => _needsProfileSetup;
   String? get pendingAuthEmail => _pendingAuthEmail;
+  String? get pendingDisplayName => _pendingDisplayName;
   String? get authInitError => _authInitError;
 
   bool get _isSyncedWithFirebase =>
@@ -220,11 +222,13 @@ class AppState extends ChangeNotifier {
       _needsProfileSetup = false;
       _pendingAuthUid = null;
       _pendingAuthEmail = null;
+      _pendingDisplayName = null;
       return;
     }
 
     _pendingAuthUid = session.uid;
     _pendingAuthEmail = session.email;
+    _pendingDisplayName = session.suggestedName?.trim();
 
     if (session.profile != null) {
       _user = session.profile!;
@@ -234,6 +238,7 @@ class AppState extends ChangeNotifier {
         _isLoggedIn = true;
         _pendingAuthUid = null;
         _pendingAuthEmail = null;
+        _pendingDisplayName = null;
         _currentTabIndex = 0;
       } else {
         // Akun lama yang belum verifikasi email wajib verifikasi OTP dulu.
@@ -258,6 +263,18 @@ class AppState extends ChangeNotifier {
     if (_isSyncedWithFirebase) {
       await loadHistory(force: true);
     }
+  }
+
+  /// Masuk dengan akun Google. Mengembalikan `false` jika pengguna membatalkan dialog.
+  Future<bool> loginWithGoogle() async {
+    final session = await _authRepository.loginWithGoogle(language: lang);
+    if (session == null) return false;
+    _applyAuthSession(session);
+    notifyListeners();
+    if (_isSyncedWithFirebase) {
+      await loadHistory(force: true);
+    }
+    return true;
   }
 
   Future<void> register({
