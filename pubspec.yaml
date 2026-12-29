@@ -72,6 +72,7 @@ flutter:
 
   assets:
     - assets/models/yolo11n_label.tflite
+    - assets/images/sadargula_logo.png
 
   # To add assets to your application, add an assets section, like this:
   # assets:

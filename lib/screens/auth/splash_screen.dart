@@ -13,18 +13,11 @@ class SplashScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: AppColors.ink,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: const Icon(
-                Icons.water_drop_outlined,
-                color: AppColors.surface,
-                size: 32,
-              ),
+            Image.asset(
+              'assets/images/sadargula_logo.png',
+              width: 76,
+              height: 76,
+              filterQuality: FilterQuality.high,
             ),
             const SizedBox(height: 16),
             const Text(
@@ -38,7 +31,7 @@ class SplashScreen extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             const Text(
-              'Pahami gula di setiap tegukan.',
+              'Pindai labelnya, lihat isi sebenarnya.',
               style: TextStyle(fontSize: 13.5, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 28),

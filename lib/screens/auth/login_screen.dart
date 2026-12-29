@@ -136,16 +136,27 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'SadarGula',
-                    style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.ink,
-                      letterSpacing: -0.5,
-                    ),
+                  Row(
+                    children: [
+                      Image.asset(
+                        'assets/images/sadargula_logo.png',
+                        width: 44,
+                        height: 44,
+                        filterQuality: FilterQuality.high,
+                      ),
+                      const SizedBox(width: 12),
+                      const Text(
+                        'SadarGula',
+                        style: TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.ink,
+                          letterSpacing: -0.5,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 8),
                   Text(
                     isId
                         ? 'Masuk untuk menyimpan riwayat simulasi gula dan chat edukasi.'
