@@ -1,5 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse
 from app.chat_service import generate_chat_reply
 from app.config import settings
 from app.parser import parse_nutrition_text
@@ -7,6 +8,7 @@ from app.password_reset_service import (
     PasswordResetError,
     send_themed_password_reset_email,
 )
+from app.public_pages import render_home_page, render_privacy_policy_page
 from app.schemas import (
     ChatRequest,
     ChatResponse,
@@ -25,13 +27,18 @@ from app.verification_service import (
     verify_email_code,
 )
 
+_is_prod = settings.app_env.lower() == "production"
+
 app = FastAPI(
-    title="SadarGula Local API",
-    description="Backend lokal untuk ekstraksi teks label nutrisi, Tanya AI, dan verifikasi email.",
-    version="0.3.0",
+    title="Sadar Gula API",
+    description="Backend untuk ekstraksi teks label nutrisi, Tanya AI, dan verifikasi email Sadar Gula.",
+    version="0.4.0",
+    docs_url=None if _is_prod else "/docs",
+    redoc_url=None if _is_prod else "/redoc",
+    openapi_url=None if _is_prod else "/openapi.json",
 )
 
-# Izinkan akses dari browser/emulator saat pengembangan lokal
+# Izinkan akses dari aplikasi mobile & pengujian web
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -41,13 +48,14 @@ app.add_middleware(
 )
 
 
-@app.get("/")
+@app.get("/", response_class=HTMLResponse)
 def read_root():
-    return {
-        "app": "SadarGula API",
-        "status": "running",
-        "docs": "/docs",
-    }
+    return HTMLResponse(content=render_home_page())
+
+
+@app.get("/privacy", response_class=HTMLResponse)
+def privacy_policy():
+    return HTMLResponse(content=render_privacy_policy_page())
 
 
 @app.get("/health")
