@@ -531,12 +531,19 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Helper backend untuk tahap OCR berikutnya (`ScanScreen`)
+  // Helper backend CV/OCR (`ScanScreen` -> `POST /parse-nutrition`)
   Future<ParseNutritionResult> parseNutritionText({
     required String rawText,
+    String? nutritionText,
+    String? ingredientsText,
     String? drinkName,
   }) {
-    return _apiService.parseNutrition(rawText: rawText, drinkName: drinkName);
+    return _apiService.parseNutrition(
+      rawText: rawText,
+      nutritionText: nutritionText,
+      ingredientsText: ingredientsText,
+      drinkName: drinkName,
+    );
   }
 
   // Verifikasi email terhubung ke FastAPI `/auth/*` + persistensi Firestore

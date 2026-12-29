@@ -57,9 +57,21 @@ def health_check():
 
 @app.post("/parse-nutrition", response_model=ParseNutritionResponse)
 def parse_nutrition(payload: ParseNutritionRequest):
-    """Menerima teks OCR mentah dan mengembalikan JSON nutrisi terstruktur."""
+    """Menerima teks OCR mentah (dan opsional teks crop YOLO) lalu mengembalikan JSON nutrisi."""
+    if not (
+        payload.raw_text.strip()
+        or (payload.nutrition_text and payload.nutrition_text.strip())
+        or (payload.ingredients_text and payload.ingredients_text.strip())
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail="Minimal satu teks OCR (raw_text, nutrition_text, atau ingredients_text) harus diisi.",
+        )
+
     return parse_nutrition_text(
         raw_text=payload.raw_text,
+        nutrition_text=payload.nutrition_text,
+        ingredients_text=payload.ingredients_text,
         drink_name=payload.drink_name,
     )
 

@@ -107,13 +107,19 @@ class ApiService {
     }
   }
 
-  /// Kirim teks OCR mentah ke `POST /parse-nutrition`.
+  /// Kirim teks OCR (gabungan + opsional potongan kotak YOLO) ke `POST /parse-nutrition`.
   Future<ParseNutritionResult> parseNutrition({
     required String rawText,
+    String? nutritionText,
+    String? ingredientsText,
     String? drinkName,
   }) async {
     final payload = <String, dynamic>{
       'raw_text': rawText,
+      if (nutritionText != null && nutritionText.trim().isNotEmpty)
+        'nutrition_text': nutritionText.trim(),
+      if (ingredientsText != null && ingredientsText.trim().isNotEmpty)
+        'ingredients_text': ingredientsText.trim(),
       if (drinkName != null && drinkName.trim().isNotEmpty)
         'drink_name': drinkName.trim(),
     };

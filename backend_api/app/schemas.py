@@ -10,9 +10,24 @@ class ExplicitIngredientSchema(BaseModel):
 
 class ParseNutritionRequest(BaseModel):
     """Data yang dikirim Flutter ke POST /parse-nutrition."""
-    raw_text: str = Field(..., min_length=1, description="Teks mentah hasil ML Kit OCR")
+    raw_text: str = Field(
+        default="",
+        max_length=12000,
+        description="Teks mentah gabungan hasil ML Kit OCR (fallback / full image)",
+    )
+    nutrition_text: Optional[str] = Field(
+        default=None,
+        max_length=8000,
+        description="Teks OCR khusus potongan kotak nutrition_table hasil YOLO11n (opsional)",
+    )
+    ingredients_text: Optional[str] = Field(
+        default=None,
+        max_length=8000,
+        description="Teks OCR khusus potongan kotak ingredients hasil YOLO11n (opsional)",
+    )
     drink_name: Optional[str] = Field(
         default=None,
+        max_length=120,
         description="Nama minuman opsional yang diketik pengguna sebelum scan",
     )
 

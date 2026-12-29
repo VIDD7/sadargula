@@ -6,10 +6,11 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
-import '../../mock/mock_data.dart';
 import '../../models/drink_simulation.dart';
 import '../../models/user_profile.dart';
 import '../../providers/app_state.dart';
+import '../../services/api_service.dart';
+import '../../services/ocr_service.dart';
 import 'edit_composition_screen.dart';
 import 'scan_preview_screen.dart';
 
@@ -23,6 +24,7 @@ class ScanScreen extends StatefulWidget {
 class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   final TextEditingController _nameCtrl = TextEditingController();
   final ImagePicker _picker = ImagePicker();
+  final OcrService _ocrService = OcrService();
 
   List<CameraDescription> _cameras = const [];
   CameraController? _controller;
@@ -34,15 +36,19 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   bool _isInitializing = false;
   bool _isCapturing = false;
   bool _isPickingImage = false;
+  bool _isProcessingScan = false;
   bool _isFlashOn = false;
   bool _permissionDenied = false;
 
   int _cameraToken = 0;
-  int _mockCursor = 0;
   String? _cameraError;
 
   bool get _shouldCameraRun =>
-      _isTabActive && _isAppResumed && !_isRouteCovered && !_isPickingImage;
+      _isTabActive &&
+      _isAppResumed &&
+      !_isRouteCovered &&
+      !_isPickingImage &&
+      !_isProcessingScan;
 
   bool get _isBackCamera {
     if (_cameras.isEmpty || _selectedCameraIndex >= _cameras.length) {
@@ -65,6 +71,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     final old = _controller;
     _controller = null;
     old?.dispose();
+    _ocrService.dispose();
     _nameCtrl.dispose();
     super.dispose();
   }
@@ -255,22 +262,120 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     await _startCamera();
   }
 
-  /// Sementara sebelum model deteksi & OCR terhubung, data nutrisi memakai sampel lokal.
-  DrinkSimulation _buildDraft(AppState state) {
-    final samples = MockData.sampleHistory();
-    final chosen = samples[_mockCursor % samples.length];
-    _mockCursor++;
-
+  /// Menjalankan pipeline nyata: YOLO11n deteksi & crop -> ML Kit OCR -> FastAPI /parse-nutrition.
+  Future<({DrinkSimulation draft, List<String> warnings, String? statusNote})>
+  _analyzePhoto(AppState state, String imagePath) async {
+    final isId = state.lang == AppLanguage.id;
     final customName = _nameCtrl.text.trim();
-    return chosen.copyWith(
+    final fallbackName = customName.isNotEmpty
+        ? customName
+        : (isId ? 'Minuman Hasil Scan' : 'Scanned Drink');
+
+    final emptyFallback = DrinkSimulation(
       id: '',
-      name: customName.isNotEmpty ? customName : chosen.name,
+      name: fallbackName,
+      servingSizeMl: 250,
+      sugarG: 0,
+      energyKcal: 0,
+      sodiumMg: 0,
+      satFatG: 0,
+      ingredients: const [],
       createdAt: DateTime.now(),
     );
+
+    LabelOcrResult ocr;
+    try {
+      ocr = await _ocrService.extractLabelText(imagePath);
+    } catch (e) {
+      debugPrint('[OCR PIPELINE ERROR] $e');
+      return (
+        draft: emptyFallback,
+        warnings: [
+          isId
+              ? 'Gagal membaca teks dari gambar. Silakan koreksi melalui tombol Edit.'
+              : 'Failed to read text from image. Please adjust via Edit.',
+        ],
+        statusNote: null,
+      );
+    }
+
+    if (!ocr.hasAnyText) {
+      return (
+        draft: emptyFallback,
+        warnings: [
+          isId
+              ? 'Teks label tidak terbaca pada foto. Pastikan foto tajam atau gunakan tombol Edit.'
+              : 'No label text detected. Ensure the photo is clear or tap Edit.',
+        ],
+        statusNote: null,
+      );
+    }
+
+    final detectedParts = <String>[];
+    if (ocr.detectedNutritionBox) {
+      detectedParts.add(isId ? 'Tabel Gizi' : 'Nutrition Table');
+    }
+    if (ocr.detectedIngredientsBox) {
+      detectedParts.add(isId ? 'Komposisi' : 'Ingredients');
+    }
+
+    final statusNote = detectedParts.isNotEmpty
+        ? (isId
+              ? 'YOLO11n mendeteksi: ${detectedParts.join(' & ')} (${ocr.inferenceMs} ms). Periksa angka sebelum simulasi.'
+              : 'YOLO11n detected: ${detectedParts.join(' & ')} (${ocr.inferenceMs} ms). Review values before simulating.')
+        : (isId
+              ? 'Dibaca lewat OCR gambar penuh. Periksa angka sebelum simulasi.'
+              : 'Read via full-image OCR. Review values before simulating.');
+
+    try {
+      final parsed = await state.parseNutritionText(
+        rawText: ocr.rawText,
+        nutritionText: ocr.nutritionText,
+        ingredientsText: ocr.ingredientsText,
+        drinkName: customName.isNotEmpty ? customName : null,
+      );
+
+      final resolvedName = customName.isNotEmpty
+          ? customName
+          : (parsed.simulation.name.isNotEmpty
+                ? parsed.simulation.name
+                : fallbackName);
+
+      return (
+        draft: parsed.simulation.copyWith(
+          id: '',
+          name: resolvedName,
+          createdAt: DateTime.now(),
+        ),
+        warnings: parsed.warnings,
+        statusNote: statusNote,
+      );
+    } on ApiException catch (e) {
+      return (
+        draft: emptyFallback,
+        warnings: [
+          isId
+              ? 'Teks OCR terbaca, tetapi parser backend belum terjangkau (${e.message}). Gunakan tombol Edit untuk mengisi angka.'
+              : 'OCR text extracted, but backend parser is unreachable (${e.message}). Tap Edit to enter values.',
+        ],
+        statusNote: statusNote,
+      );
+    } catch (e) {
+      debugPrint('[PARSE NUTRITION ERROR] $e');
+      return (
+        draft: emptyFallback,
+        warnings: [
+          isId
+              ? 'Terjadi kendala saat memproses teks label. Silakan lengkapi angka melalui tombol Edit.'
+              : 'Unable to parse nutrition text. Please adjust values via Edit.',
+        ],
+        statusNote: statusNote,
+      );
+    }
   }
 
   Future<void> _capturePhoto(AppState state) async {
-    if (_isCapturing || _isPickingImage) return;
+    if (_isCapturing || _isPickingImage || _isProcessingScan) return;
     final controller = _controller;
     if (controller == null || !controller.value.isInitialized) {
       _retryCamera();
@@ -310,7 +415,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _pickFromGallery(AppState state) async {
-    if (_isPickingImage || _isCapturing) return;
+    if (_isPickingImage || _isCapturing || _isProcessingScan) return;
 
     _isPickingImage = true;
     await _stopCamera();
@@ -359,17 +464,32 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     required String imagePath,
     required bool deleteOnReturn,
   }) async {
-    final draft = _buildDraft(state);
-    state.setPendingScan(draft);
-
     _isRouteCovered = true;
+    if (mounted) {
+      setState(() => _isProcessingScan = true);
+    } else {
+      _isProcessingScan = true;
+    }
     await _stopCamera();
-    if (!mounted) return;
+
+    final analysis = await _analyzePhoto(state, imagePath);
+    if (!mounted) {
+      _isProcessingScan = false;
+      _isRouteCovered = false;
+      return;
+    }
+
+    setState(() => _isProcessingScan = false);
+    state.setPendingScan(analysis.draft);
 
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            ScanPreviewScreen(initialDrink: draft, previewImagePath: imagePath),
+        builder: (_) => ScanPreviewScreen(
+          initialDrink: analysis.draft,
+          previewImagePath: imagePath,
+          scanStatusNote: analysis.statusNote,
+          parseWarnings: analysis.warnings,
+        ),
       ),
     );
 
@@ -473,7 +593,33 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            if (isLive)
+            if (_isProcessingScan)
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox(
+                    width: 26,
+                    height: 26,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.4,
+                      color: AppColors.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    isId
+                        ? 'Mendeteksi label & membaca teks OCR...'
+                        : 'Detecting label & reading OCR text...',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              )
+            else if (isLive)
               _buildCameraPreview(controller)
             else if (_isInitializing)
               Column(
@@ -620,7 +766,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     }
 
     final isLive = _controller != null && _controller!.value.isInitialized;
-    final isBusy = _isCapturing || _isPickingImage;
+    final isBusy = _isCapturing || _isPickingImage || _isProcessingScan;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),

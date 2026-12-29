@@ -14,11 +14,15 @@ import 'result_screen.dart';
 class ScanPreviewScreen extends StatefulWidget {
   final DrinkSimulation initialDrink;
   final String? previewImagePath;
+  final String? scanStatusNote;
+  final List<String> parseWarnings;
 
   const ScanPreviewScreen({
     super.key,
     required this.initialDrink,
     this.previewImagePath,
+    this.scanStatusNote,
+    this.parseWarnings = const [],
   });
 
   @override
@@ -110,15 +114,36 @@ class _ScanPreviewScreenState extends State<ScanPreviewScreen> {
                         horizontal: 14,
                         vertical: 10,
                       ),
-                      child: Text(
-                        isId
-                            ? 'Pratinjau foto sementara (tidak disimpan ke riwayat). OCR belum terhubung: angka di bawah masih sampel sementara, gunakan Edit untuk menyesuaikan.'
-                            : 'Temporary photo preview (not saved to history). OCR is not wired yet: values below are sample data, tap Edit to adjust.',
-                        style: const TextStyle(
-                          fontSize: 11.5,
-                          color: AppColors.textSecondary,
-                          height: 1.4,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            widget.scanStatusNote ??
+                                (isId
+                                    ? 'Pratinjau foto sementara (tidak disimpan ke riwayat). Periksa hasil bacaan atau ketuk Edit untuk menyesuaikan.'
+                                    : 'Temporary photo preview (not saved to history). Review extracted values or tap Edit to adjust.'),
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              color: AppColors.textSecondary,
+                              height: 1.4,
+                            ),
+                          ),
+                          if (widget.parseWarnings.isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            for (final warn in widget.parseWarnings)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: Text(
+                                  '• $warn',
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: Color(0xFF9A3412),
+                                    height: 1.35,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ],
                       ),
                     ),
                   ],
