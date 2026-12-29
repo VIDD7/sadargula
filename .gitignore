@@ -58,3 +58,16 @@ backend_api/app/__pycache__/
 # Local secrets
 .env
 backend_api/.env
+
+# ML Training datasets, images, & model weights (jaga repo tetap ringan)
+ml_training/raw_samples/**/*.jpg
+ml_training/raw_samples/**/*.jpeg
+ml_training/raw_samples/**/*.png
+ml_training/raw_samples/**/*.webp
+ml_training/raw_samples/**/*.txt
+ml_training/dataset_yolo/*
+!ml_training/dataset_yolo/.gitkeep
+ml_training/runs*/
+ml_training/*.zip
+ml_training/*.pt
+ml_training/*.tflite
