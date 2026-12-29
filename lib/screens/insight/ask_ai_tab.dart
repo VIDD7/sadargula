@@ -561,18 +561,11 @@ class _ChatWelcomeView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: AppColors.ink,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: const Icon(
-                Icons.water_drop_outlined,
-                color: AppColors.surface,
-                size: 24,
-              ),
+            Image.asset(
+              'assets/images/sadargula_logo.png',
+              width: 54,
+              height: 54,
+              filterQuality: FilterQuality.high,
             ),
             const SizedBox(height: 14),
             Text(

@@ -21,7 +21,6 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   // Palet diselaraskan penuh dengan sistem tema utama Sadar Gula (#F2F5FA + 4 pastel)
   static const Color _surfaceBorder = AppColors.border;
-  static const Color _subtleSurface = AppColors.soft;
   static const Color _mutedInk = AppColors.textSecondary;
 
   static const List<_SoftTone> _tones = [
@@ -112,53 +111,58 @@ class _HomeScreenState extends State<HomeScreen> {
     if (isId) {
       return const [
         _SugarTier(
-          chipGram: '0 g · Bebas',
-          chipSdt: '0 sdt · Bebas',
+          shortLabel: 'Bebas',
+          shortRangeGram: '0 g',
+          shortRangeSdt: '0 sdt',
           title: 'Bebas gula',
           rangeGram: '0 g',
           rangeSdt: '0 sdt',
-          accent: Color(0xFF3B7A62),
-          softBg: Color(0xFFEFF6F3),
+          accent: Color(0xFF16A34A),
+          softBg: AppColors.mint,
           note: 'Tidak mengandung gula per sajian. Tetap cek daftar komposisi jika terdapat pemanis alternatif.',
         ),
         _SugarTier(
-          chipGram: '≤5 g · Rendah',
-          chipSdt: '≤1,3 sdt · Rendah',
+          shortLabel: 'Rendah',
+          shortRangeGram: '≤5 g',
+          shortRangeSdt: '≤1,3',
           title: 'Kadar rendah',
           rangeGram: '≤5 g',
           rangeSdt: '≤1,25 sdt',
-          accent: Color(0xFF3B6E84),
-          softBg: Color(0xFFEEF4F7),
+          accent: Color(0xFF2563EB),
+          softBg: AppColors.periwinkle,
           note: 'Tergolong ringan untuk satu sajian minuman. Tetap perhatikan jumlah sajian di kemasan.',
         ),
         _SugarTier(
-          chipGram: '6–12 g · Sedang',
-          chipSdt: '1,5–3 sdt · Sedang',
+          shortLabel: 'Sedang',
+          shortRangeGram: '6–12 g',
+          shortRangeSdt: '1,5–3',
           title: 'Kadar sedang',
           rangeGram: '6–12 g',
           rangeSdt: '1,5–3 sdt',
-          accent: Color(0xFF96692A),
-          softBg: Color(0xFFFAF5EC),
+          accent: Color(0xFFD97706),
+          softBg: AppColors.butter,
           note: 'Porsi gula menengah per sajian. Jika satu botol berisi lebih dari satu sajian, total gulanya akan berlipat.',
         ),
         _SugarTier(
-          chipGram: '13–20 g · Tinggi',
-          chipSdt: '3,3–5 sdt · Tinggi',
+          shortLabel: 'Tinggi',
+          shortRangeGram: '13–20 g',
+          shortRangeSdt: '3,3–5',
           title: 'Kadar tinggi',
           rangeGram: '13–20 g',
           rangeSdt: '3,25–5 sdt',
-          accent: Color(0xFFA25636),
-          softBg: Color(0xFFFAF1EC),
+          accent: Color(0xFFEA580C),
+          softBg: Color(0xFFFFEDD5),
           note: 'Tergolong tinggi untuk satu kali minum. Pertimbangkan membandingkan dengan opsi yang lebih ringan.',
         ),
         _SugarTier(
-          chipGram: '>20 g · Sangat tinggi',
-          chipSdt: '>5 sdt · Sangat tinggi',
+          shortLabel: 'Ekstra',
+          shortRangeGram: '>20 g',
+          shortRangeSdt: '>5 sdt',
           title: 'Kadar sangat tinggi',
           rangeGram: '>20 g',
           rangeSdt: '>5 sdt',
-          accent: Color(0xFF96414C),
-          softBg: Color(0xFFF9EEF0),
+          accent: Color(0xFFDC2626),
+          softBg: AppColors.blush,
           note: 'Melebihi 5 sendok teh gula dalam satu sajian. Sebaiknya dibatasi atau dibagi porsinya.',
         ),
       ];
@@ -166,53 +170,58 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return const [
       _SugarTier(
-        chipGram: '0 g · Free',
-        chipSdt: '0 tsp · Free',
+        shortLabel: 'Free',
+        shortRangeGram: '0 g',
+        shortRangeSdt: '0 tsp',
         title: 'Sugar-free',
         rangeGram: '0 g',
         rangeSdt: '0 tsp',
-        accent: Color(0xFF3B7A62),
-        softBg: Color(0xFFEFF6F3),
+        accent: Color(0xFF16A34A),
+        softBg: AppColors.mint,
         note: 'Contains no sugar per serving. Still check the ingredients list for alternative sweeteners.',
       ),
       _SugarTier(
-        chipGram: '≤5 g · Low',
-        chipSdt: '≤1.3 tsp · Low',
+        shortLabel: 'Low',
+        shortRangeGram: '≤5 g',
+        shortRangeSdt: '≤1.3',
         title: 'Low sugar',
         rangeGram: '≤5 g',
         rangeSdt: '≤1.25 tsp',
-        accent: Color(0xFF3B6E84),
-        softBg: Color(0xFFEEF4F7),
+        accent: Color(0xFF2563EB),
+        softBg: AppColors.periwinkle,
         note: 'Generally light for a single serving. Always check the servings per container on the label.',
       ),
       _SugarTier(
-        chipGram: '6–12 g · Moderate',
-        chipSdt: '1.5–3 tsp · Moderate',
+        shortLabel: 'Mod',
+        shortRangeGram: '6–12 g',
+        shortRangeSdt: '1.5–3',
         title: 'Moderate sugar',
         rangeGram: '6–12 g',
         rangeSdt: '1.5–3 tsp',
-        accent: Color(0xFF96692A),
-        softBg: Color(0xFFFAF5EC),
+        accent: Color(0xFFD97706),
+        softBg: AppColors.butter,
         note: 'A moderate amount per serving. If one bottle contains multiple servings, total sugar adds up fast.',
       ),
       _SugarTier(
-        chipGram: '13–20 g · High',
-        chipSdt: '3.3–5 tsp · High',
+        shortLabel: 'High',
+        shortRangeGram: '13–20 g',
+        shortRangeSdt: '3.3–5',
         title: 'High sugar',
         rangeGram: '13–20 g',
         rangeSdt: '3.25–5 tsp',
-        accent: Color(0xFFA25636),
-        softBg: Color(0xFFFAF1EC),
+        accent: Color(0xFFEA580C),
+        softBg: Color(0xFFFFEDD5),
         note: 'On the high side for one serving. Consider comparing it with a lighter drink option.',
       ),
       _SugarTier(
-        chipGram: '>20 g · Very high',
-        chipSdt: '>5 tsp · Very high',
+        shortLabel: 'Very+',
+        shortRangeGram: '>20 g',
+        shortRangeSdt: '>5 tsp',
         title: 'Very high sugar',
         rangeGram: '>20 g',
         rangeSdt: '>5 tsp',
-        accent: Color(0xFF96414C),
-        softBg: Color(0xFFF9EEF0),
+        accent: Color(0xFFDC2626),
+        softBg: AppColors.blush,
         note: 'More than 5 teaspoons of sugar in a single serving. Best limited or shared.',
       ),
     ];
@@ -411,69 +420,91 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 13),
 
-                  Wrap(
-                    spacing: 7,
-                    runSpacing: 8,
-                    children: List.generate(tiers.length, (idx) {
-                      final tier = tiers[idx];
-                      final isSelected = activeIndex == idx;
-                      final label = unitIsGram ? tier.chipGram : tier.chipSdt;
+                  // Strip 5 kolom simetris penuh agar sejajar rapi tanpa baris gantung
+                  Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: AppColors.background,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: _surfaceBorder, width: 1.0),
+                    ),
+                    child: Row(
+                      children: List.generate(tiers.length, (idx) {
+                        final tier = tiers[idx];
+                        final isSelected = activeIndex == idx;
+                        final rangeLabel = unitIsGram
+                            ? tier.shortRangeGram
+                            : tier.shortRangeSdt;
 
-                      return Material(
-                        color: isSelected ? tier.softBg : _subtleSurface,
-                        borderRadius: BorderRadius.circular(999),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(999),
-                          onTap: () => setState(() => _selectedTierIndex = idx),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 160),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 7.5,
-                            ),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(999),
-                              border: Border.all(
+                        return Expanded(
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () =>
+                                setState(() => _selectedTierIndex = idx),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 160),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 2,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
                                 color: isSelected
-                                    ? tier.accent
-                                    : _surfaceBorder,
-                                width: isSelected ? 1.4 : 1.0,
+                                    ? AppColors.ink
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 7,
+                                    height: 7,
+                                    decoration: BoxDecoration(
+                                      color: tier.accent,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 5),
+                                  Text(
+                                    tier.shortLabel,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: isSelected
+                                          ? FontWeight.w700
+                                          : FontWeight.w600,
+                                      color: isSelected
+                                          ? AppColors.surface
+                                          : AppColors.ink,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 1),
+                                  Text(
+                                    rangeLabel,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w500,
+                                      color: isSelected
+                                          ? AppColors.surface.withValues(
+                                              alpha: 0.78,
+                                            )
+                                          : _mutedInk,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Container(
-                                  width: 8,
-                                  height: 8,
-                                  decoration: BoxDecoration(
-                                    color: tier.accent,
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  label,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: isSelected
-                                        ? FontWeight.w700
-                                        : FontWeight.w500,
-                                    color: isSelected
-                                        ? AppColors.ink
-                                        : const Color(0xFF334155),
-                                  ),
-                                ),
-                              ],
-                            ),
                           ),
-                        ),
-                      );
-                    }),
+                        );
+                      }),
+                    ),
                   ),
-                  const SizedBox(height: 13),
+                  const SizedBox(height: 12),
 
-                  // Panel detail ringkas (hanya informasi kadar)
+                  // Panel detail ringkas (tanpa kotak bertumpuk)
                   AnimatedSwitcher(
                     duration: const Duration(milliseconds: 180),
                     child: Container(
@@ -481,50 +512,48 @@ class _HomeScreenState extends State<HomeScreen> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: selectedTier.softBg,
-                        borderRadius: BorderRadius.circular(14),
+                        color: selectedTier.softBg.withValues(alpha: 0.72),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 6,
-                            crossAxisAlignment: WrapCrossAlignment.center,
+                          Row(
                             children: [
-                              Text(
-                                selectedTier.title,
-                                style: const TextStyle(
-                                  fontSize: 15.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.ink,
+                              Container(
+                                width: 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color: selectedTier.accent,
+                                  shape: BoxShape.circle,
                                 ),
                               ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.surface,
-                                  borderRadius: BorderRadius.circular(999),
-                                ),
+                              const SizedBox(width: 8),
+                              Expanded(
                                 child: Text(
-                                  '${selectedTier.rangeGram}  ·  ${selectedTier.rangeSdt}',
-                                  style: TextStyle(
-                                    fontSize: 12,
+                                  selectedTier.title,
+                                  style: const TextStyle(
+                                    fontSize: 14.5,
                                     fontWeight: FontWeight.w700,
-                                    color: selectedTier.accent,
+                                    color: AppColors.ink,
                                   ),
+                                ),
+                              ),
+                              Text(
+                                '${selectedTier.rangeGram} · ${selectedTier.rangeSdt}',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.ink,
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 7),
                           Text(
                             selectedTier.note,
                             style: const TextStyle(
-                              fontSize: 13,
+                              fontSize: 12.5,
                               color: Color(0xFF334155),
                               height: 1.48,
                             ),
@@ -779,8 +808,9 @@ class _SoftTone {
 }
 
 class _SugarTier {
-  final String chipGram;
-  final String chipSdt;
+  final String shortLabel;
+  final String shortRangeGram;
+  final String shortRangeSdt;
   final String title;
   final String rangeGram;
   final String rangeSdt;
@@ -789,8 +819,9 @@ class _SugarTier {
   final String note;
 
   const _SugarTier({
-    required this.chipGram,
-    required this.chipSdt,
+    required this.shortLabel,
+    required this.shortRangeGram,
+    required this.shortRangeSdt,
     required this.title,
     required this.rangeGram,
     required this.rangeSdt,
