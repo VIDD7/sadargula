@@ -92,5 +92,29 @@ class NutritionParserTests(unittest.TestCase):
         self.assertEqual(result.sodium_mg, 5.0)
 
 
+    def test_teh_kotak_reconstructed_two_column_label(self):
+        """Label 2 kolom (kotak merah Teh Kotak) setelah rekonstruksi baris spasial OCR."""
+        ocr_text = """
+        Takaran Saji 200ml/Serving Size 200ml
+        1.5 Sajian per Kemasan/ 1.5 Servings per Package
+        JUMLAH PER SAJIAN/AMOUNT PER SERVING
+        Energi Total 60 kkal
+        Calories 60 kcal
+        Energi dari Lemak 0 kkal
+        Lemak Total/Total Fat 0g 0%
+        Lemak Jenuh/Saturated Fat 0g 0%
+        Protein/ Protein 0g 0%
+        Karbohidrat Total/Total Carbohydrate 15g 5%
+        Gula/ Sugars 15g
+        Garam(Natrium)/ Salt(Sodium) 25mg 2%
+        """
+        result = parse_nutrition_text(nutrition_text=ocr_text, drink_name="Teh Kotak")
+        self.assertEqual(result.serving_size_ml, 200.0)
+        self.assertEqual(result.energy_kcal, 60.0)
+        self.assertEqual(result.sat_fat_g, 0.0)
+        self.assertEqual(result.sugar_g, 15.0)
+        self.assertEqual(result.sodium_mg, 25.0)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 
@@ -26,8 +28,25 @@ class LabelOcrResult {
       (ingredientsText?.trim().isNotEmpty ?? false);
 }
 
+class _PositionedLine {
+  final String text;
+  final double left;
+  final double top;
+  final double bottom;
+
+  const _PositionedLine({
+    required this.text,
+    required this.left,
+    required this.top,
+    required this.bottom,
+  });
+
+  double get centerY => (top + bottom) / 2.0;
+  double get height => math.max(1.0, bottom - top);
+}
+
 /// Menggabungkan deteksi area label YOLO11n (`LabelDetectorService`) dengan
-/// pengenalan teks on-device Google ML Kit OCR (script Latin).
+/// pengenalan teks on-device Google ML Kit OCR + rekonstruksi baris spasial.
 class OcrService {
   OcrService({LabelDetectorService? detector})
     : _detector = detector ?? LabelDetectorService();
@@ -38,16 +57,72 @@ class OcrService {
   TextRecognizer get _textRecognizer =>
       _recognizer ??= TextRecognizer(script: TextRecognitionScript.latin);
 
+  /// Menyusun ulang baris teks ML Kit berdasarkan koordinat Y (baris sama) lalu X (kiri -> kanan).
+  /// Mengatasi perilaku ML Kit yang sering memisahkan kolom nama gizi (kiri) dan kolom angka (kanan).
+  String _reconstructRows(RecognizedText recognized) {
+    final lines = <_PositionedLine>[];
+    for (final block in recognized.blocks) {
+      for (final line in block.lines) {
+        final text = line.text.trim();
+        if (text.isEmpty) continue;
+        final box = line.boundingBox;
+        lines.add(
+          _PositionedLine(
+            text: text,
+            left: box.left.toDouble(),
+            top: box.top.toDouble(),
+            bottom: box.bottom.toDouble(),
+          ),
+        );
+      }
+    }
+
+    if (lines.isEmpty) return recognized.text.trim();
+
+    // Urutkan dari atas ke bawah
+    lines.sort((a, b) => a.centerY.compareTo(b.centerY));
+
+    final rows = <List<_PositionedLine>>[];
+    for (final line in lines) {
+      bool placed = false;
+      for (final row in rows) {
+        final avgCenterY =
+            row.fold<double>(0.0, (sum, item) => sum + item.centerY) /
+            row.length;
+        final avgHeight =
+            row.fold<double>(0.0, (sum, item) => sum + item.height) /
+            row.length;
+
+        // Anggap satu baris bila pusat vertikalnya berdekatan (<= 65% tinggi huruf)
+        if ((line.centerY - avgCenterY).abs() <= avgHeight * 0.65) {
+          row.add(line);
+          placed = true;
+          break;
+        }
+      }
+      if (!placed) {
+        rows.add([line]);
+      }
+    }
+
+    final buffer = StringBuffer();
+    for (final row in rows) {
+      row.sort((a, b) => a.left.compareTo(b.left));
+      buffer.writeln(row.map((e) => e.text).join(' '));
+    }
+    return buffer.toString().trim();
+  }
+
   Future<String> recognizeTextFromFile(String imagePath) async {
     final inputImage = InputImage.fromFilePath(imagePath);
     final recognized = await _textRecognizer.processImage(inputImage);
-    return recognized.text.trim();
+    return _reconstructRows(recognized);
   }
 
   /// Pipeline CV + OCR:
   /// 1. Deteksi & potong area `nutrition_table` dan `ingredients` via YOLO11n.
-  /// 2. Baca teks tiap potongan via ML Kit OCR.
-  /// 3. Fallback ke gambar penuh bila salah satu kotak tidak terdeteksi (tetap akurat).
+  /// 2. Baca teks tiap potongan via ML Kit OCR (dengan rekonstruksi baris 2 kolom).
+  /// 3. Fallback ke gambar penuh bila salah satu kotak tidak terdeteksi.
   /// 4. Hapus file potongan sementara segera setelah OCR selesai.
   Future<LabelOcrResult> extractLabelText(String imagePath) async {
     LabelCropResult cropResult = const LabelCropResult();
@@ -81,6 +156,13 @@ class OcrService {
       } else {
         rawText = await recognizeTextFromFile(imagePath);
       }
+
+      debugPrint(
+        '[OCR PIPELINE] yolo_nutr=${nutritionText != null} '
+        'yolo_ing=${ingredientsText != null} '
+        'time=${cropResult.inferenceMs}ms '
+        'chars=${rawText.length}',
+      );
 
       return LabelOcrResult(
         rawText: rawText,
