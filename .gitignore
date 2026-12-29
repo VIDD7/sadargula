@@ -65,6 +65,7 @@ ml_training/raw_samples/**/*.jpeg
 ml_training/raw_samples/**/*.png
 ml_training/raw_samples/**/*.webp
 ml_training/raw_samples/**/*.txt
+ml_training/raw_samples/**/*.csv
 ml_training/dataset_yolo/*
 !ml_training/dataset_yolo/.gitkeep
 ml_training/runs*/
