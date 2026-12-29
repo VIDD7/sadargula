@@ -96,7 +96,11 @@ class LabelDetectorService {
     _loadAttempted = true;
 
     try {
-      _interpreter = await Interpreter.fromAsset(modelAssetPath);
+      final options = InterpreterOptions()..threads = 4;
+      _interpreter = await Interpreter.fromAsset(
+        modelAssetPath,
+        options: options,
+      );
       return true;
     } catch (e) {
       debugPrint('[YOLO TFLITE LOAD ERROR] $e');
@@ -109,7 +113,7 @@ class LabelDetectorService {
     String imagePath, {
     double confidenceThreshold = 0.25,
     double iouThreshold = 0.45,
-    double marginRatio = 0.06,
+    double marginRatio = 0.10,
   }) async {
     final ready = await _ensureLoaded();
     if (!ready || _interpreter == null) {
@@ -208,6 +212,11 @@ class LabelDetectorService {
     String? ingredientsCropPath;
 
     if (bestNutrition != null) {
+      debugPrint(
+        '[YOLO BOX] nutrition_table conf=${bestNutrition.confidence.toStringAsFixed(2)} '
+        'rect=(${bestNutrition.left.toStringAsFixed(2)}, ${bestNutrition.top.toStringAsFixed(2)}, '
+        '${bestNutrition.right.toStringAsFixed(2)}, ${bestNutrition.bottom.toStringAsFixed(2)})',
+      );
       nutritionCropPath = await _saveCrop(
         source: upright,
         det: bestNutrition,
@@ -216,6 +225,11 @@ class LabelDetectorService {
       );
     }
     if (bestIngredients != null) {
+      debugPrint(
+        '[YOLO BOX] ingredients conf=${bestIngredients.confidence.toStringAsFixed(2)} '
+        'rect=(${bestIngredients.left.toStringAsFixed(2)}, ${bestIngredients.top.toStringAsFixed(2)}, '
+        '${bestIngredients.right.toStringAsFixed(2)}, ${bestIngredients.bottom.toStringAsFixed(2)})',
+      );
       ingredientsCropPath = await _saveCrop(
         source: upright,
         det: bestIngredients,

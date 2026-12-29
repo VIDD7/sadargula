@@ -149,9 +149,12 @@ class OcrService {
         if (text.isNotEmpty) ingredientsText = text;
       }
 
-      // Jalankan OCR full-image sebagai cadangan jika salah satu bagian belum terbaca
+      // Jalankan OCR full-image sebagai cadangan jika salah satu bagian belum terbaca / terlalu pendek
       String rawText;
-      if (nutritionText != null && ingredientsText != null) {
+      if (nutritionText != null &&
+          nutritionText.length >= 40 &&
+          ingredientsText != null &&
+          ingredientsText.length >= 20) {
         rawText = '$nutritionText\n\n$ingredientsText';
       } else {
         rawText = await recognizeTextFromFile(imagePath);
@@ -163,6 +166,11 @@ class OcrService {
         'time=${cropResult.inferenceMs}ms '
         'chars=${rawText.length}',
       );
+      if (nutritionText != null) {
+        debugPrint(
+          '[OCR NUTR PREVIEW] ${nutritionText.replaceAll('\n', ' | ').substring(0, math.min(240, nutritionText.length))}',
+        );
+      }
 
       return LabelOcrResult(
         rawText: rawText,
