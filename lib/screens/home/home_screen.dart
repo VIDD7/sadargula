@@ -723,7 +723,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     category: article.category(state.lang),
                     title: article.title(state.lang),
                     summary: article.summary(state.lang),
-                    pageText: '${index + 1}/${articles.length}',
                     tone: _uniformTone,
                     onTap: () {
                       Navigator.of(context).push(
@@ -971,7 +970,6 @@ class _ArticleCarouselCard extends StatelessWidget {
   final String category;
   final String title;
   final String summary;
-  final String pageText;
   final _SoftTone tone;
   final VoidCallback onTap;
 
@@ -979,7 +977,6 @@ class _ArticleCarouselCard extends StatelessWidget {
     required this.category,
     required this.title,
     required this.summary,
-    required this.pageText,
     required this.tone,
     required this.onTap,
   });
@@ -1002,43 +999,25 @@ class _ArticleCarouselCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: tone.accent,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          category,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.surface,
-                          ),
-                        ),
-                      ),
-                    ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: tone.accent,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  category,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.surface,
                   ),
-                  const SizedBox(width: 8),
-                  Text(
-                    pageText,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                      color: Color(0xFF64748B),
-                    ),
-                  ),
-                ],
+                ),
               ),
               const SizedBox(height: 10),
               Text(
