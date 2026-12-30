@@ -28,6 +28,10 @@ subprojects {
             }
         }
     }
+    // Lewati lintVital pada plugin subproject yang memicu bug List.removeLast() di JDK 17
+    tasks.matching { it.name.contains("lintVital") }.configureEach {
+        enabled = false
+    }
 }
 
 tasks.register<Delete>("clean") {
