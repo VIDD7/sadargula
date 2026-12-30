@@ -8,6 +8,7 @@ __pycache__/
 !.env.example
 serviceAccountKey.json
 *.json
+releases/
 tests/
 .pytest_cache/
 .git/

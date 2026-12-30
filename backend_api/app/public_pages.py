@@ -1,135 +1,303 @@
-def render_home_page() -> str:
-    """Halaman beranda publik Sadar Gula untuk verifikasi branding & informasi aplikasi."""
-    return """<!DOCTYPE html>
+from typing import Optional
+
+
+def _format_mb_id(size_mb: float) -> str:
+    return f"{size_mb:.1f}".replace(".", ",")
+
+
+def render_home_page(
+    *,
+    apk_available: bool = False,
+    apk_size_mb: Optional[float] = None,
+    app_version: str = "1.0",
+) -> str:
+    """Halaman beranda & unduh APK Sadar Gula (selaras tema solid #0F5247)."""
+    if apk_available:
+        size_note = (
+            f" · {_format_mb_id(apk_size_mb)} MB"
+            if apk_size_mb is not None and apk_size_mb > 0
+            else ""
+        )
+        download_block = f"""
+      <div class="actions">
+        <a class="btn btn-primary" href="/download/sadargula.apk" download="SadarGula-v{app_version}.apk">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Unduh APK Android (v{app_version})
+        </a>
+        <a class="btn btn-outline" href="/privacy">Kebijakan Privasi</a>
+      </div>
+      <p class="meta">Android 7.0+ · Gratis{size_note} · Terhubung langsung ke layanan online Sadar Gula</p>
+"""
+    else:
+        download_block = """
+      <div class="actions">
+        <a class="btn btn-outline" href="/privacy">Kebijakan Privasi</a>
+        <a class="btn btn-outline" href="mailto:davidguntoro848@gmail.com">Hubungi Pengembang</a>
+      </div>
+      <p class="meta">Paket APK Android sedang disiapkan dan akan segera tersedia di halaman ini.</p>
+"""
+
+    return f"""<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sadar Gula — Lihat Jelas, Minum Bijak</title>
-  <meta name="description" content="Sadar Gula membantu membaca label informasi nilai gizi minuman kemasan, menyimulasikan kandungan gula secara visual, dan membandingkannya dengan batas harian AHA." />
+  <title>Sadar Gula — Unduh Aplikasi Android</title>
+  <meta name="description" content="Unduh aplikasi Android Sadar Gula untuk memindai label gizi minuman kemasan, menyimulasikan kandungan gula dalam botol, dan mengecek batas harian AHA." />
+  <link rel="icon" type="image/png" href="/assets/logo.png" />
   <style>
-    :root {
+    :root {{
       --primary: #0F5247;
+      --primary-hover: #0B3E36;
       --primary-soft: #E6F0EE;
       --bg: #F4F6F8;
       --surface: #FFFFFF;
       --ink: #111827;
       --muted: #64748B;
       --border: #E2E8F0;
-    }
-    * { box-sizing: border-box; }
-    body {
+    }}
+    * {{ box-sizing: border-box; }}
+    body {{
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Plus Jakarta Sans", Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--ink);
       line-height: 1.6;
-    }
-    .wrap {
-      max-width: 720px;
+      -webkit-font-smoothing: antialiased;
+    }}
+    .wrap {{
+      max-width: 760px;
       margin: 0 auto;
-      padding: 40px 20px 56px;
-    }
-    .card {
+      padding: 36px 18px 56px;
+    }}
+    .card {{
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 22px;
       padding: 28px;
       margin-bottom: 16px;
-    }
-    .brand {
-      display: inline-block;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.2px;
-      color: #FFFFFF;
-      background: var(--primary);
-      padding: 5px 12px;
-      border-radius: 999px;
-      margin-bottom: 14px;
-    }
-    h1 {
-      margin: 0 0 10px;
-      font-size: 28px;
-      line-height: 1.25;
+    }}
+    .hero-head {{
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }}
+    .logo {{
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      display: block;
+      flex-shrink: 0;
+    }}
+    .brand-name {{
+      margin: 0;
+      font-size: 26px;
+      line-height: 1.15;
       letter-spacing: -0.4px;
-    }
-    h2 {
-      margin: 0 0 10px;
-      font-size: 17px;
+      font-weight: 800;
       color: var(--ink);
-    }
-    p {
-      margin: 0 0 14px;
+    }}
+    .tagline {{
+      margin: 3px 0 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--primary);
+    }}
+    .lead {{
+      margin: 0 0 20px;
       color: var(--muted);
       font-size: 15px;
-    }
-    ul {
-      margin: 0;
-      padding-left: 18px;
-      color: var(--ink);
-      font-size: 14.5px;
-    }
-    li { margin-bottom: 8px; }
-    .actions {
+    }}
+    .actions {{
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-top: 20px;
-    }
-    .btn {
-      display: inline-block;
+      align-items: center;
+    }}
+    .btn {{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
       text-decoration: none;
-      font-size: 14px;
+      font-size: 14.5px;
       font-weight: 600;
-      padding: 11px 20px;
+      padding: 13px 22px;
       border-radius: 999px;
-    }
-    .btn-primary {
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }}
+    .btn-primary {{
       background: var(--primary);
       color: #FFFFFF;
-    }
-    .btn-outline {
+    }}
+    .btn-primary:hover {{
+      background: var(--primary-hover);
+    }}
+    .btn-outline {{
       background: var(--surface);
       color: var(--ink);
       border: 1px solid var(--border);
-    }
-    footer {
+    }}
+    .btn-outline:hover {{
+      border-color: var(--primary);
+      color: var(--primary);
+    }}
+    .meta {{
+      margin: 12px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }}
+    h2 {{
+      margin: 0 0 14px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      color: var(--ink);
+    }}
+    .steps {{
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 12px;
+    }}
+    .steps li {{
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--muted);
+    }}
+    .step-num {{
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }}
+    .steps strong {{
+      color: var(--ink);
+    }}
+    .grid {{
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }}
+    .feature {{
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+    }}
+    .feature h3 {{
+      margin: 0 0 5px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }}
+    .feature p {{
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }}
+    .privacy-note {{
+      margin-top: 14px;
+      padding: 14px 16px;
+      background: var(--primary-soft);
+      border: 1px solid rgba(15, 82, 71, 0.18);
+      border-radius: 16px;
+      font-size: 13px;
+      color: var(--ink);
+    }}
+    footer {{
       text-align: center;
       font-size: 12.5px;
       color: var(--muted);
-      margin-top: 24px;
-    }
-    footer a {
+      margin-top: 22px;
+    }}
+    footer a {{
       color: var(--primary);
       text-decoration: none;
       font-weight: 600;
-    }
+    }}
+    @media (max-width: 560px) {{
+      .card {{ padding: 22px 18px; }}
+      .grid {{ grid-template-columns: 1fr; }}
+      .btn {{ width: 100%; }}
+    }}
   </style>
 </head>
 <body>
   <main class="wrap">
     <section class="card">
-      <span class="brand">Sadar Gula</span>
-      <h1>Lihat Jelas, Minum Bijak.</h1>
-      <p>
-        <strong>Sadar Gula</strong> adalah aplikasi edukasi nutrisi minuman kemasan berbasis Android
-        yang membantu pengguna membaca label informasi nilai gizi secara lebih cepat dan mudah dipahami.
-      </p>
-      <div class="actions">
-        <a class="btn btn-primary" href="/privacy">Kebijakan Privasi</a>
-        <a class="btn btn-outline" href="mailto:davidguntoro848@gmail.com">Hubungi Pengembang</a>
+      <div class="hero-head">
+        <img class="logo" src="/assets/logo.png" alt="Logo Sadar Gula" width="60" height="60" />
+        <div>
+          <h1 class="brand-name">Sadar Gula</h1>
+          <p class="tagline">Lihat Jelas, Minum Bijak.</p>
+        </div>
       </div>
+      <p class="lead">
+        Pindai label informasi nilai gizi minuman kemasan, lihat simulasi visual kandungan gula di dalam botol,
+        dan bandingkan dengan batas konsumsi gula harian berdasarkan pedoman AHA.
+      </p>
+      {download_block}
+    </section>
+
+    <section class="card">
+      <h2>Cara Pasang di HP Android</h2>
+      <ol class="steps">
+        <li>
+          <span class="step-num">1</span>
+          <span>Ketuk tombol <strong>Unduh APK Android</strong> di atas hingga file selesai terunduh.</span>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <span>Buka file <strong>SadarGula-v{app_version}.apk</strong> dari notifikasi atau folder <em>Download</em>. Jika Android meminta izin, aktifkan <strong>Izinkan dari sumber ini</strong> lalu ketuk <strong>Install</strong>.</span>
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          <span>Buka aplikasi <strong>Sadar Gula</strong>, masuk dengan Akun Google atau Email, lalu lengkapi profil singkat untuk menghitung batas gula harianmu.</span>
+        </li>
+      </ol>
     </section>
 
     <section class="card">
       <h2>Fitur Utama</h2>
-      <ul>
-        <li><strong>Pindai Label Gizi</strong>: membaca takaran saji, gula, energi, natrium, lemak jenuh, dan komposisi dari kemasan minuman.</li>
-        <li><strong>Simulasi Visual Botol</strong>: menampilkan proporsi kandungan minuman secara visual serta persentase terhadap batas harian AHA.</li>
-        <li><strong>Bandingkan Minuman</strong>: membandingkan dua minuman berdampingan dengan skala volume yang setara.</li>
-        <li><strong>Materi &amp; Tanya AI</strong>: edukasi umum mengenai label gizi, pemanis tersembunyi, dan batas gula harian.</li>
-      </ul>
+      <div class="grid">
+        <div class="feature">
+          <h3>Pindai Label Gizi</h3>
+          <p>Arahkan kamera ke tabel nilai gizi dan komposisi kemasan minuman, atau pilih foto dari galeri.</p>
+        </div>
+        <div class="feature">
+          <h3>Simulasi Visual Botol</h3>
+          <p>Lihat proporsi gula, air, lemak jenuh, dan natrium secara visual beserta persentase batas harian AHA.</p>
+        </div>
+        <div class="feature">
+          <h3>Bandingkan 2 Minuman</h3>
+          <p>Bandingkan dua minuman kemasan berdampingan dengan skala takaran saji yang setara.</p>
+        </div>
+        <div class="feature">
+          <h3>Materi &amp; Tanya AI</h3>
+          <p>Pelajari cara membaca label gizi, pemanis tersembunyi, dan tanyakan seputar minuman yang baru dipindai.</p>
+        </div>
+      </div>
+      <div class="privacy-note">
+        <strong>Privasi terjaga:</strong> foto kemasan yang kamu pindai tidak disimpan di server. Hanya data teks dan angka kandungan gizi yang tersimpan di riwayat akunmu.
+      </div>
     </section>
 
     <footer>
@@ -150,6 +318,7 @@ def render_privacy_policy_page() -> str:
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kebijakan Privasi — Sadar Gula</title>
+  <link rel="icon" type="image/png" href="/assets/logo.png" />
   <style>
     :root {
       --primary: #0F5247;

@@ -1,6 +1,7 @@
+from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from app.chat_service import generate_chat_reply
 from app.config import settings
 from app.parser import parse_nutrition_text
@@ -28,6 +29,9 @@ from app.verification_service import (
 )
 
 _is_prod = settings.app_env.lower() == "production"
+_BASE_DIR = Path(__file__).resolve().parent.parent
+_LOGO_PATH = Path(__file__).resolve().parent / "static" / "sadargula_logo.png"
+_APK_PATH = _BASE_DIR / "releases" / "SadarGula-v1.0.apk"
 
 app = FastAPI(
     title="Sadar Gula API",
@@ -50,12 +54,46 @@ app.add_middleware(
 
 @app.get("/", response_class=HTMLResponse)
 def read_root():
-    return HTMLResponse(content=render_home_page())
+    apk_ready = _APK_PATH.is_file()
+    apk_size_mb = (_APK_PATH.stat().st_size / (1024 * 1024)) if apk_ready else None
+    return HTMLResponse(
+        content=render_home_page(
+            apk_available=apk_ready,
+            apk_size_mb=apk_size_mb,
+        )
+    )
 
 
 @app.get("/privacy", response_class=HTMLResponse)
 def privacy_policy():
     return HTMLResponse(content=render_privacy_policy_page())
+
+
+@app.get("/assets/logo.png")
+@app.get("/favicon.ico")
+def serve_logo():
+    if not _LOGO_PATH.is_file():
+        raise HTTPException(status_code=404, detail="Logo tidak ditemukan.")
+    return FileResponse(
+        path=_LOGO_PATH,
+        media_type="image/png",
+        headers={"Cache-Control": "public, max-age=86400"},
+    )
+
+
+@app.get("/download/sadargula.apk")
+def download_apk():
+    """Mengunduh file APK Android Sadar Gula langsung dari folder releases/."""
+    if not _APK_PATH.is_file():
+        raise HTTPException(
+            status_code=404,
+            detail="File APK belum tersedia di server.",
+        )
+    return FileResponse(
+        path=_APK_PATH,
+        media_type="application/vnd.android.package-archive",
+        filename="SadarGula-v1.0.apk",
+    )
 
 
 @app.get("/health")
