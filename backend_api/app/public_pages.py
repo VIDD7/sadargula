@@ -30,13 +30,12 @@ def render_home_page(
         </a>
         <a class="btn btn-outline" href="/privacy">Kebijakan Privasi</a>
       </div>
-      <p class="meta">Android 7.0+ · Gratis{size_note} · Terhubung langsung ke layanan online Sadar Gula</p>
+      <p class="meta">Android 7.0+ · Gratis{size_note}</p>
 """
     else:
         download_block = """
       <div class="actions">
         <a class="btn btn-outline" href="/privacy">Kebijakan Privasi</a>
-        <a class="btn btn-outline" href="mailto:davidguntoro848@gmail.com">Hubungi Pengembang</a>
       </div>
       <p class="meta">Paket APK Android sedang disiapkan dan akan segera tersedia di halaman ini.</p>
 """
@@ -46,7 +45,7 @@ def render_home_page(
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sadar Gula — Unduh Aplikasi Android</title>
+  <title>Sadar Gula — Pindai Labelnya, Lihat Isi Sebenarnya!</title>
   <meta name="description" content="Unduh aplikasi Android Sadar Gula untuk memindai label gizi minuman kemasan, menyimulasikan kandungan gula dalam botol, dan mengecek batas harian AHA." />
   <link rel="icon" type="image/png" href="/assets/logo.png" />
   <style>
@@ -222,6 +221,18 @@ def render_home_page(
       font-size: 13px;
       color: var(--ink);
     }}
+    .contact-card {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }}
+    .contact-card p {{
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }}
     footer {{
       text-align: center;
       font-size: 12.5px;
@@ -247,7 +258,7 @@ def render_home_page(
         <img class="logo" src="/assets/logo.png" alt="Logo Sadar Gula" width="60" height="60" />
         <div>
           <h1 class="brand-name">Sadar Gula</h1>
-          <p class="tagline">Lihat Jelas, Minum Bijak.</p>
+          <p class="tagline">Pindai Labelnya, Lihat Isi Sebenarnya!</p>
         </div>
       </div>
       <p class="lead">
@@ -300,9 +311,16 @@ def render_home_page(
       </div>
     </section>
 
+    <section class="card contact-card">
+      <div>
+        <h2 style="margin-bottom:0;">Kontak</h2>
+        <p>Ada kendala pemasangan, masukan, atau pertanyaan seputar aplikasi?</p>
+      </div>
+      <a class="btn btn-primary" href="mailto:davidguntoro848@gmail.com?subject=Sadar%20Gula">Kontak Pengembang</a>
+    </section>
+
     <footer>
-      Sadar Gula &middot; <a href="/privacy">Kebijakan Privasi (Privacy Policy)</a> &middot;
-      <a href="mailto:davidguntoro848@gmail.com">davidguntoro848@gmail.com</a>
+      Sadar Gula &middot; <a href="/privacy">Kebijakan Privasi (Privacy Policy)</a>
     </footer>
   </main>
 </body>
@@ -322,6 +340,7 @@ def render_privacy_policy_page() -> str:
   <style>
     :root {
       --primary: #0F5247;
+      --primary-hover: #0B3E36;
       --bg: #F4F6F8;
       --surface: #FFFFFF;
       --ink: #111827;
@@ -347,21 +366,38 @@ def render_privacy_policy_page() -> str:
       border-radius: 22px;
       padding: 28px;
     }
-    .back {
-      display: inline-block;
-      margin-bottom: 14px;
-      color: var(--primary);
+    .top-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 6px;
+    }
+    .back-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       text-decoration: none;
-      font-size: 13.5px;
-      font-weight: 600;
+      flex-shrink: 0;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .back-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
     }
     h1 {
-      margin: 0 0 6px;
-      font-size: 24px;
+      margin: 0;
+      font-size: 23px;
       letter-spacing: -0.3px;
+      line-height: 1.25;
     }
     .updated {
-      margin: 0 0 22px;
+      margin: 6px 0 22px;
       font-size: 13px;
       color: #64748B;
     }
@@ -379,14 +415,37 @@ def render_privacy_policy_page() -> str:
       padding-left: 18px;
     }
     li { margin-bottom: 6px; }
-    a { color: var(--primary); }
+    .btn-contact {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 10px;
+      padding: 11px 20px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background 0.15s ease;
+    }
+    .btn-contact:hover {
+      background: var(--primary-hover);
+    }
   </style>
 </head>
 <body>
   <main class="wrap">
     <article class="card">
-      <a class="back" href="/">&larr; Kembali ke Beranda Sadar Gula</a>
-      <h1>Kebijakan Privasi Sadar Gula</h1>
+      <div class="top-bar">
+        <a class="back-btn" href="/" aria-label="Kembali">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"/>
+            <polyline points="12 19 5 12 12 5"/>
+          </svg>
+        </a>
+        <h1>Kebijakan Privasi Sadar Gula</h1>
+      </div>
       <p class="updated">Terakhir diperbarui: Desember 2026 &middot; Privacy Policy</p>
 
       <p>
@@ -419,15 +478,16 @@ def render_privacy_policy_page() -> str:
       <h2>4. Kontrol &amp; Penghapusan Data</h2>
       <p>
         Pengguna dapat memperbarui profil atau menghapus riwayat simulasi kapan saja langsung dari dalam
-        aplikasi. Untuk permintaan penghapusan akun beserta seluruh data terkait, silakan kirim email ke
-        <a href="mailto:davidguntoro848@gmail.com">davidguntoro848@gmail.com</a>.
+        aplikasi. Untuk permintaan penghapusan akun beserta seluruh data terkait, silakan hubungi pengembang
+        melalui tombol kontak di bawah.
       </p>
 
       <h2>5. Kontak</h2>
       <p>
-        Jika memiliki pertanyaan mengenai Kebijakan Privasi ini, hubungi pengembang Sadar Gula di
-        <a href="mailto:davidguntoro848@gmail.com">davidguntoro848@gmail.com</a>.
+        Jika memiliki pertanyaan mengenai Kebijakan Privasi ini atau ingin mengajukan penghapusan akun,
+        silakan hubungi tim pengembang Sadar Gula.
       </p>
+      <a class="btn-contact" href="mailto:davidguntoro848@gmail.com?subject=Privasi%20Sadar%20Gula">Kontak Pengembang</a>
     </article>
   </main>
 </body>

@@ -36,6 +36,13 @@ android {
         noCompress += listOf("tflite", "lite")
     }
 
+    packaging {
+        jniLibs {
+            // Kompres library native (.so) di dalam APK distribusi langsung agar ukuran unduhan jauh lebih kecil
+            useLegacyPackaging = true
+        }
+    }
+
     lint {
         checkReleaseBuilds = false
         abortOnError = false
