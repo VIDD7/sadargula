@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 import hmac
+import logging
 import secrets
 import time
 from typing import Dict
@@ -7,6 +8,8 @@ import httpx
 from app.config import settings
 from app.email_templates import build_verification_otp_email
 from app.schemas import SendVerificationResponse, VerifyCodeResponse
+
+logger = logging.getLogger(__name__)
 
 CODE_TTL_SECONDS = 300        # Masa berlaku OTP: 5 menit
 RESEND_COOLDOWN_SECONDS = 30  # Jeda minimal antar pengiriman ulang
@@ -69,12 +72,28 @@ def _send_via_resend(email: str, code: str, lang: str) -> None:
                 json=body,
             )
             response.raise_for_status()
+    except httpx.HTTPStatusError as exc:
+        body_snippet = (exc.response.text or "")[:300]
+        logger.warning(
+            "Resend gagal mengirim verifikasi ke %s (HTTP %s): %s",
+            email,
+            exc.response.status_code,
+            body_snippet,
+        )
+        # Gunakan status 424 agar Cloudflare tidak mengganti JSON kita dengan halaman 502 bawaan
+        raise VerificationError(
+            "Gagal mengirim kode verifikasi ke email ini. Coba lagi nanti atau masuk dengan Google."
+            if lang == "id"
+            else "Failed to send verification code to this email. Try again later or sign in with Google.",
+            status_code=424,
+        ) from exc
     except Exception as exc:
+        logger.warning("Resend exception saat kirim verifikasi: %s", exc)
         raise VerificationError(
             "Gagal mengirim kode verifikasi. Coba beberapa saat lagi."
             if lang == "id"
             else "Failed to send verification code. Please try again shortly.",
-            status_code=502,
+            status_code=424,
         ) from exc
 
 

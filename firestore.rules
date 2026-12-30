@@ -12,6 +12,11 @@ service cloud.firestore {
       match /scan_history/{scanId} {
         allow read, write: if request.auth != null && request.auth.uid == userId;
       }
+
+      // Subkoleksi riwayat chat Tanya AI (retensi 30 hari) khusus pemilik akun
+      match /chat_sessions/{sessionId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
     }
 
     // Tolak seluruh akses lain secara default

@@ -8,6 +8,7 @@ import '../models/drink_simulation.dart';
 import '../models/insight_article.dart';
 import '../models/user_profile.dart';
 import '../repositories/auth_repository.dart';
+import '../repositories/chat_repository.dart';
 import '../repositories/simulation_repository.dart';
 import '../services/api_service.dart';
 
@@ -16,9 +17,11 @@ class AppState extends ChangeNotifier {
     ApiService? apiService,
     AuthRepository? authRepository,
     SimulationRepository? simulationRepository,
+    ChatRepository? chatRepository,
   }) : _apiService = apiService ?? ApiService(),
        _authRepository = authRepository ?? AuthRepository(),
-       _simulationRepository = simulationRepository ?? SimulationRepository() {
+       _simulationRepository = simulationRepository ?? SimulationRepository(),
+       _chatRepository = chatRepository ?? ChatRepository() {
     _user = MockData.initialUser();
     // Mulai kosong agar akun nyata tidak menampilkan data contoh
     _history = [];
@@ -29,6 +32,7 @@ class AppState extends ChangeNotifier {
   final ApiService _apiService;
   final AuthRepository _authRepository;
   final SimulationRepository _simulationRepository;
+  final ChatRepository _chatRepository;
 
   late UserProfile _user;
   late List<DrinkSimulation> _history;
@@ -195,13 +199,32 @@ class AppState extends ChangeNotifier {
     return null;
   }
 
+  /// Muat ulang riwayat sesi chat AI per akun (`uid`) dari penyimpanan lokal & cloud.
+  Future<void> loadChatHistory() async {
+    final targetUid = _user.uid.trim();
+    if (!_isLoggedIn || targetUid.isEmpty) return;
+
+    try {
+      final loaded = await _chatRepository.fetchSessions(targetUid);
+      if (!_isLoggedIn || _user.uid.trim() != targetUid) return;
+      _chatSessions = List<ChatSession>.from(loaded);
+      if (_activeChatId != null &&
+          !_chatSessions.any((s) => s.id == _activeChatId)) {
+        _activeChatId = null;
+      }
+      notifyListeners();
+    } catch (e) {
+      debugPrint('[CHAT HISTORY LOAD ERROR] $e');
+    }
+  }
+
   Future<void> initializeAuth() async {
     _authInitError = null;
     try {
       final session = await _authRepository.restoreSession();
       _applyAuthSession(session);
       if (_isSyncedWithFirebase) {
-        await loadHistory();
+        await Future.wait([loadHistory(), loadChatHistory()]);
       }
     } catch (e) {
       _authInitError = e.toString();
@@ -261,7 +284,7 @@ class AppState extends ChangeNotifier {
     _applyAuthSession(session);
     notifyListeners();
     if (_isSyncedWithFirebase) {
-      await loadHistory(force: true);
+      await Future.wait([loadHistory(force: true), loadChatHistory()]);
     }
   }
 
@@ -272,7 +295,7 @@ class AppState extends ChangeNotifier {
     _applyAuthSession(session);
     notifyListeners();
     if (_isSyncedWithFirebase) {
-      await loadHistory(force: true);
+      await Future.wait([loadHistory(force: true), loadChatHistory()]);
     }
     return true;
   }
@@ -328,7 +351,7 @@ class AppState extends ChangeNotifier {
     _currentTabIndex = 0;
     notifyListeners();
     if (_isSyncedWithFirebase) {
-      await loadHistory(force: true);
+      await Future.wait([loadHistory(force: true), loadChatHistory()]);
     }
   }
 
@@ -596,7 +619,7 @@ class AppState extends ChangeNotifier {
       }
       notifyListeners();
       if (_isSyncedWithFirebase) {
-        await loadHistory(force: true);
+        await Future.wait([loadHistory(force: true), loadChatHistory()]);
       }
     }
     return result;
@@ -631,6 +654,12 @@ class AppState extends ChangeNotifier {
       _lastChatError = null;
     }
     notifyListeners();
+    final targetUid = _user.uid.trim();
+    if (_isLoggedIn && targetUid.isNotEmpty) {
+      _chatRepository
+          .deleteSession(uid: targetUid, sessionId: sessionId)
+          .catchError((Object e) => debugPrint('[CHAT DELETE ERROR] $e'));
+    }
   }
 
   Future<void> sendChatMessage(String rawText) async {
@@ -652,7 +681,9 @@ class AppState extends ChangeNotifier {
         ? List<ChatMessage>.from(current.messages)
         : <ChatMessage>[];
 
+    final activeUid = _user.uid.trim();
     late final String targetSessionId;
+    ChatSession? sessionAfterUserMsg;
     if (current == null) {
       final shortTitle = text.length > 36
           ? '${text.substring(0, 36)}...'
@@ -668,20 +699,30 @@ class AppState extends ChangeNotifier {
       );
       _chatSessions.insert(0, newSession);
       _activeChatId = targetSessionId;
+      sessionAfterUserMsg = newSession;
     } else {
       targetSessionId = current.id;
       final idx = _chatSessions.indexWhere((s) => s.id == targetSessionId);
       if (idx != -1) {
-        _chatSessions[idx] = current.copyWith(
+        final updated = current.copyWith(
           updatedAt: now,
           messages: [...current.messages, userMsg],
         );
+        _chatSessions[idx] = updated;
+        sessionAfterUserMsg = updated;
       }
     }
 
     _isSendingChat = true;
     _lastChatError = null;
     notifyListeners();
+
+    if (_isLoggedIn && activeUid.isNotEmpty && sessionAfterUserMsg != null) {
+      await _chatRepository.saveSession(
+        uid: activeUid,
+        session: sessionAfterUserMsg,
+      );
+    }
 
     try {
       final result = await _apiService.sendChat(
@@ -700,15 +741,25 @@ class AppState extends ChangeNotifier {
         createdAt: replyTime,
       );
 
+      ChatSession? sessionAfterReply;
       final idx = _chatSessions.indexWhere((s) => s.id == targetSessionId);
       if (idx != -1) {
         final session = _chatSessions[idx];
-        _chatSessions[idx] = session.copyWith(
+        final updated = session.copyWith(
           updatedAt: replyTime,
           messages: [...session.messages, assistantMsg],
         );
+        _chatSessions[idx] = updated;
+        sessionAfterReply = updated;
       }
       _lastChatMode = result.mode;
+
+      if (_isLoggedIn && activeUid.isNotEmpty && sessionAfterReply != null) {
+        await _chatRepository.saveSession(
+          uid: activeUid,
+          session: sessionAfterReply,
+        );
+      }
     } on ApiException catch (e) {
       _lastChatError = e.message;
     } catch (_) {

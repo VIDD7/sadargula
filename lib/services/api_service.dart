@@ -279,7 +279,26 @@ class ApiService {
       String detailMessage =
           'Permintaan belum dapat diproses. Silakan coba lagi.';
       if (parsed is Map<String, dynamic> && parsed['detail'] != null) {
-        detailMessage = parsed['detail'].toString();
+        final rawDetail = parsed['detail'].toString().trim();
+        final lower = rawDetail.toLowerCase();
+        final looksTechnical =
+            rawDetail.isEmpty ||
+            lower.contains('cloudflare') ||
+            lower.contains('origin web server') ||
+            lower.contains('bad gateway') ||
+            lower.contains('gateway time') ||
+            lower.contains('<!doctype') ||
+            lower.contains('<html') ||
+            lower.contains('misconfigured');
+        if (!looksTechnical) {
+          detailMessage = rawDetail;
+        }
+      }
+      if (response.statusCode == 502 ||
+          response.statusCode == 503 ||
+          response.statusCode == 504) {
+        detailMessage =
+            'Layanan sedang sibuk atau dalam pemeliharaan. Coba beberapa saat lagi.';
       }
       throw ApiException(detailMessage, statusCode: response.statusCode);
     } on TimeoutException {

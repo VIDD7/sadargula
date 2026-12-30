@@ -100,11 +100,12 @@ def _send_via_resend(
             response.raise_for_status()
     except Exception as exc:
         logger.warning("Gagal mengirim email reset via Resend: %s", exc)
+        # Gunakan status 424 agar Cloudflare meneruskan pesan JSON ke aplikasi (tidak dibajak 502)
         raise PasswordResetError(
             "Gagal mengirim email atur ulang kata sandi. Coba beberapa saat lagi."
             if lang == "id"
             else "Failed to send password reset email. Please try again shortly.",
-            status_code=502,
+            status_code=424,
         ) from exc
 
 
@@ -151,13 +152,13 @@ def _send_via_smtp(
         logger.warning("Autentikasi SMTP gagal: %s", exc)
         raise PasswordResetError(
             "Gagal mengirim email atur ulang kata sandi. Coba beberapa saat lagi.",
-            status_code=502,
+            status_code=424,
         ) from exc
     except Exception as exc:
         logger.warning("Gagal mengirim email SMTP: %s", exc)
         raise PasswordResetError(
             "Gagal mengirim email atur ulang kata sandi. Coba beberapa saat lagi.",
-            status_code=502,
+            status_code=424,
         ) from exc
 
 
