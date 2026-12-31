@@ -36,7 +36,41 @@ angkanya saja.
 
 
 ------------------------------------------------------------------------
-2. HUBUNGAN PROYEK INI DENGAN MATERI PRAKTIKUM KULIAH
+2. PEMBAGIAN PERAN: DI HP, FASTAPI PYTHON, DAN FIREBASE
+------------------------------------------------------------------------
+Supaya tidak tertukar saat presentasi, kerja aplikasi Sadar Gula dibagi
+ke tiga tempat yang masing-masing punya tugas jelas:
+
+a) Langsung di HP Android (Foto & Baca Label)
+   - Dataset foto label minuman kemasan sebelumnya dilabeli memakai
+     Roboflow (menandai kotak tabel nilai gizi dan kotak komposisi),
+     lalu dilatih menjadi model YOLO11n dan diekspor ke file offline
+     assets/models/yolo11n_label.tflite.
+   - Jadi saat dipakai, aplikasi tidak memanggil API Roboflow online.
+     Model deteksi dan Google ML Kit bekerja langsung di HP untuk
+     memotong kotak label dan membaca huruf serta angkanya.
+   - Manfaatnya: foto kemasan tidak pernah dikirim ke internet (privasi
+     lebih terjaga), respon cepat, dan tidak takut kehabisan kuota API.
+
+b) Layanan FastAPI Python (Backend Online)
+   Berfungsi untuk empat hal utama:
+   1. Merapikan teks mentah hasil bacaan label menjadi angka terstruktur
+      (takaran saji, gula, energi, natrium, lemak jenuh, dan komposisi).
+   2. Menjalankan Tanya AI untuk konsultasi edukasi gula & label gizi,
+      terhubung dengan data batas harian pengguna dan minuman terakhir
+      yang dipindai, sekaligus dibatasi agar tidak memberi saran medis.
+   3. Membuat dan mencocokkan kode verifikasi email 6 digit saat daftar.
+   4. Mengirim email atur ulang kata sandi bertema Sadar Gula.
+
+c) Firebase (Akun & Penyimpanan Data)
+   - Firebase Auth mengurus daftar/masuk akun lewat Email dan Google.
+   - Cloud Firestore menyimpan data profil pengguna, riwayat hasil scan
+     (hanya teks dan angkanya saja, tanpa foto), serta riwayat chat
+     Tanya AI per akun.
+
+
+------------------------------------------------------------------------
+3. HUBUNGAN PROYEK INI DENGAN MATERI PRAKTIKUM KULIAH
 ------------------------------------------------------------------------
 Meskipun fitur Sadar Gula cukup lengkap, hampir semua pondasinya berasal
 dari materi yang memang sudah kita pelajari di praktikum semester ini:
@@ -73,7 +107,7 @@ d) Kamera, Deteksi Label, dan Baca Teks (seperti LATIHAN COMPUTER VISION)
 
 
 ------------------------------------------------------------------------
-3. ALUR PENGGUNAAN APLIKASI DARI AWAL SAMPAI AKHIR
+4. ALUR PENGGUNAAN APLIKASI DARI AWAL SAMPAI AKHIR
 ------------------------------------------------------------------------
 1) Masuk / Daftar Akun
    - Saat pertama kali membuka aplikasi, pengguna melihat layar perkenalan
@@ -131,7 +165,7 @@ d) Kamera, Deteksi Label, dan Baca Teks (seperti LATIHAN COMPUTER VISION)
 
 
 ------------------------------------------------------------------------
-4. PETA FOLDER DAN FUNGSI FILE PENTING
+5. PETA FOLDER DAN FUNGSI FILE PENTING
 ------------------------------------------------------------------------
 Agar mudah saat mencari kode atau menjelaskan pembagian kerja di kelas:
 
@@ -232,7 +266,7 @@ backend_api/
 
 
 ------------------------------------------------------------------------
-5. PENJELASAN SEDERHANA PERHITUNGAN UTAMA
+6. PENJELASAN SEDERHANA PERHITUNGAN UTAMA
 ------------------------------------------------------------------------
 Bagian ini paling sering ditanyakan saat presentasi, jadi enak kalau
 kita hafal konsep dasarnya:
@@ -259,7 +293,7 @@ c) Lapisan di Dalam Botol
 
 
 ------------------------------------------------------------------------
-6. CONTOH PERTANYAAN DOSEN & CARA MENJAWABNYA DENGAN SANTAI
+7. CONTOH PERTANYAAN DOSEN & CARA MENJAWABNYA DENGAN SANTAI
 ------------------------------------------------------------------------
 1) "Kenapa foto kemasan tidak disimpan ke database?"
    Jawab: Supaya lebih menjaga privasi pengguna dan juga menghemat
