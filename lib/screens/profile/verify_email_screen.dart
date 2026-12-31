@@ -38,10 +38,14 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
   }
 
   String _targetEmail(AppState state) {
-    if (widget.isGate) {
-      return state.pendingAuthEmail ?? state.user.email;
+    final pending = state.pendingAuthEmail?.trim() ?? '';
+    if (widget.isGate && pending.isNotEmpty) {
+      return pending;
     }
-    return state.user.email;
+    if (state.user.email.trim().isNotEmpty) {
+      return state.user.email.trim();
+    }
+    return pending;
   }
 
   void _startCooldown(int seconds) {
@@ -296,7 +300,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                                   height: 16,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    color: AppColors.ink,
+                                    color: AppColors.primary,
                                   ),
                                 )
                               : Text(

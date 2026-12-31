@@ -8,11 +8,11 @@ class MockData {
   MockData._();
 
   static UserProfile initialUser() => UserProfile(
-    uid: 'demo-user-01',
-    name: 'Raka',
-    email: 'raka@example.com',
+    uid: '',
+    name: '',
+    email: '',
     emailVerified: false,
-    birthDate: DateTime(2005, 5, 12), // 19+ pria -> AHA ~36 g/hari
+    birthDate: DateTime(2005, 5, 12),
     gender: Gender.male,
     weightKg: 62.0,
     language: AppLanguage.id,

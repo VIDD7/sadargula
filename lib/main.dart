@@ -90,7 +90,7 @@ class _AuthGateState extends State<_AuthGate> {
       return const SplashScreen();
     }
     if (state.needsEmailVerification) {
-      return const VerifyEmailScreen();
+      return const VerifyEmailScreen(isGate: true);
     }
     if (state.needsProfileSetup) {
       return const SetupProfileScreen();

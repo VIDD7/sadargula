@@ -270,6 +270,15 @@ class AppState extends ChangeNotifier {
         _isLoggedIn = false;
       }
     } else {
+      // Pastikan email & uid user langsung mencerminkan akun yang baru daftar (bukan data default)
+      _user = _user.copyWith(
+        uid: session.uid,
+        email: session.email,
+        emailVerified: session.emailVerified,
+        name: (session.suggestedName ?? '').trim().isNotEmpty
+            ? session.suggestedName!.trim()
+            : '',
+      );
       _needsProfileSetup = true;
       _needsEmailVerification = !session.emailVerified;
       _isLoggedIn = false;
@@ -415,6 +424,7 @@ class AppState extends ChangeNotifier {
   }
 
   void _clearSessionState() {
+    _user = MockData.initialUser();
     _isLoggedIn = false;
     _needsEmailVerification = false;
     _needsProfileSetup = false;
