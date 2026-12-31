@@ -199,14 +199,14 @@ class AppState extends ChangeNotifier {
     return null;
   }
 
-  /// Muat ulang riwayat sesi chat AI per akun (`uid`) dari penyimpanan lokal & cloud.
+  /// Muat ulang riwayat sesi chat AI per akun (`uid`) dari Cloud Firestore.
   Future<void> loadChatHistory() async {
     final targetUid = _user.uid.trim();
-    if (!_isLoggedIn || targetUid.isEmpty) return;
+    if (!_isSyncedWithFirebase || targetUid.isEmpty) return;
 
     try {
       final loaded = await _chatRepository.fetchSessions(targetUid);
-      if (!_isLoggedIn || _user.uid.trim() != targetUid) return;
+      if (!_isSyncedWithFirebase || _user.uid.trim() != targetUid) return;
       _chatSessions = List<ChatSession>.from(loaded);
       if (_activeChatId != null &&
           !_chatSessions.any((s) => s.id == _activeChatId)) {
@@ -214,7 +214,7 @@ class AppState extends ChangeNotifier {
       }
       notifyListeners();
     } catch (e) {
-      debugPrint('[CHAT HISTORY LOAD ERROR] $e');
+      debugPrint('[FIRESTORE CHAT LOAD ERROR] $e');
     }
   }
 
@@ -655,10 +655,10 @@ class AppState extends ChangeNotifier {
     }
     notifyListeners();
     final targetUid = _user.uid.trim();
-    if (_isLoggedIn && targetUid.isNotEmpty) {
+    if (_isSyncedWithFirebase && targetUid.isNotEmpty) {
       _chatRepository
           .deleteSession(uid: targetUid, sessionId: sessionId)
-          .catchError((Object e) => debugPrint('[CHAT DELETE ERROR] $e'));
+          .catchError((Object e) => debugPrint('[FIRESTORE CHAT DELETE ERROR] $e'));
     }
   }
 
@@ -717,11 +717,17 @@ class AppState extends ChangeNotifier {
     _lastChatError = null;
     notifyListeners();
 
-    if (_isLoggedIn && activeUid.isNotEmpty && sessionAfterUserMsg != null) {
-      await _chatRepository.saveSession(
-        uid: activeUid,
-        session: sessionAfterUserMsg,
-      );
+    if (_isSyncedWithFirebase &&
+        activeUid.isNotEmpty &&
+        sessionAfterUserMsg != null) {
+      try {
+        await _chatRepository.saveSession(
+          uid: activeUid,
+          session: sessionAfterUserMsg,
+        );
+      } catch (e) {
+        debugPrint('[FIRESTORE CHAT SAVE ERROR] $e');
+      }
     }
 
     try {
@@ -754,11 +760,17 @@ class AppState extends ChangeNotifier {
       }
       _lastChatMode = result.mode;
 
-      if (_isLoggedIn && activeUid.isNotEmpty && sessionAfterReply != null) {
-        await _chatRepository.saveSession(
-          uid: activeUid,
-          session: sessionAfterReply,
-        );
+      if (_isSyncedWithFirebase &&
+          activeUid.isNotEmpty &&
+          sessionAfterReply != null) {
+        try {
+          await _chatRepository.saveSession(
+            uid: activeUid,
+            session: sessionAfterReply,
+          );
+        } catch (e) {
+          debugPrint('[FIRESTORE CHAT SAVE ERROR] $e');
+        }
       }
     } on ApiException catch (e) {
       _lastChatError = e.message;

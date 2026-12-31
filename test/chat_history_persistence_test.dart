@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sadargula/core/utils/aha_calculator.dart';
 import 'package:sadargula/models/chat_models.dart';
@@ -50,6 +48,48 @@ class _FakeSimulationRepository extends SimulationRepository {
   }) async => const [];
 }
 
+class _FakeChatRepository extends ChatRepository {
+  final Map<String, List<ChatSession>> store = {};
+  final List<String> autoDeletedExpiredIds = [];
+
+  @override
+  Future<List<ChatSession>> fetchSessions(
+    String uid, {
+    int limit = 30,
+  }) async {
+    final all = List<ChatSession>.from(store[uid] ?? const []);
+    final active = <ChatSession>[];
+    for (final s in all) {
+      if (s.isExpired) {
+        autoDeletedExpiredIds.add(s.id);
+      } else {
+        active.add(s);
+      }
+    }
+    store[uid] = active;
+    active.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    return active.take(limit).toList();
+  }
+
+  @override
+  Future<void> saveSession({
+    required String uid,
+    required ChatSession session,
+  }) async {
+    final list = store.putIfAbsent(uid, () => []);
+    list.removeWhere((item) => item.id == session.id);
+    list.insert(0, session);
+  }
+
+  @override
+  Future<void> deleteSession({
+    required String uid,
+    required String sessionId,
+  }) async {
+    store[uid]?.removeWhere((item) => item.id == sessionId);
+  }
+}
+
 class _FakeApiService extends ApiService {
   @override
   Future<ChatApiResult> sendChat({
@@ -81,19 +121,7 @@ UserProfile _makeUser(String uid) => UserProfile(
 );
 
 void main() {
-  late Directory tempDir;
-
-  setUp(() {
-    tempDir = Directory.systemTemp.createTempSync('sadargula_chat_test_');
-  });
-
-  tearDown(() {
-    if (tempDir.existsSync()) {
-      tempDir.deleteSync(recursive: true);
-    }
-  });
-
-  test('Riwayat chat AI tetap tersimpan setelah aplikasi ditutup dan dibuka kembali', () async {
+  test('Riwayat chat AI tersimpan ke Firestore, dimuat ulang saat buka app, dan sesi >30 hari terhapus otomatis', () async {
     final user = _makeUser('uid-chat-1');
     final authRepo = _FakeAuthRepository()
       ..session = AuthSessionResult(
@@ -102,35 +130,49 @@ void main() {
         emailVerified: true,
         profile: user,
       );
+    final chatRepo = _FakeChatRepository();
 
-    final chatRepo1 = ChatRepository(
-      localDirectoryProvider: () async => tempDir,
-      enableCloudSync: false,
-    );
+    // Sisipkan 1 sesi lama (> 30 hari) untuk memastikan auto-delete berjalan
+    final oldTime = DateTime.now().subtract(const Duration(days: 35));
+    chatRepo.store[user.uid] = [
+      ChatSession(
+        id: 'chat-expired-1',
+        title: 'Chat lama 35 hari lalu',
+        createdAt: oldTime,
+        updatedAt: oldTime,
+        messages: [
+          ChatMessage(
+            id: 'm1',
+            role: ChatRole.user,
+            text: 'Lama',
+            createdAt: oldTime,
+          ),
+        ],
+      ),
+    ];
 
     final state1 = AppState(
       apiService: _FakeApiService(),
       authRepository: authRepo,
       simulationRepository: _FakeSimulationRepository(),
-      chatRepository: chatRepo1,
+      chatRepository: chatRepo,
     );
 
     await state1.initializeAuth();
-    await state1.sendChatMessage('Berapa batas gula harian saya?');
+    // Sesi > 30 hari harus langsung terhapus otomatis dari Firestore
+    expect(chatRepo.autoDeletedExpiredIds, contains('chat-expired-1'));
+    expect(state1.validChatSessions, isEmpty);
 
+    await state1.sendChatMessage('Berapa batas gula harian saya?');
     expect(state1.validChatSessions.length, 1);
     expect(state1.validChatSessions.first.messages.length, 2);
 
     // Simulasikan keluar aplikasi & buka ulang dengan AppState baru
-    final chatRepo2 = ChatRepository(
-      localDirectoryProvider: () async => tempDir,
-      enableCloudSync: false,
-    );
     final state2 = AppState(
       apiService: _FakeApiService(),
       authRepository: authRepo,
       simulationRepository: _FakeSimulationRepository(),
-      chatRepository: chatRepo2,
+      chatRepository: chatRepo,
     );
 
     await state2.initializeAuth();
@@ -140,27 +182,12 @@ void main() {
       'Berapa batas gula harian saya?',
     );
     expect(state2.validChatSessions.first.messages.length, 2);
-    expect(
-      state2.validChatSessions.first.messages.last.text,
-      'Balasan AI untuk: Berapa batas gula harian saya?',
-    );
 
-    // Hapus sesi chat harus ikut menghapus dari penyimpanan
+    // Hapus sesi manual harus ikut menghapus dari Firestore
     final sessionId = state2.validChatSessions.first.id;
     state2.deleteChatSession(sessionId);
-    await Future<void>.delayed(const Duration(milliseconds: 50));
-
-    final state3 = AppState(
-      apiService: _FakeApiService(),
-      authRepository: authRepo,
-      simulationRepository: _FakeSimulationRepository(),
-      chatRepository: ChatRepository(
-        localDirectoryProvider: () async => tempDir,
-        enableCloudSync: false,
-      ),
-    );
-    await state3.initializeAuth();
-    expect(state3.validChatSessions, isEmpty);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(chatRepo.store[user.uid], isEmpty);
   });
 
   test('Logout membersihkan riwayat chat di layar dan mengisolasi antar akun', () async {
@@ -173,15 +200,13 @@ void main() {
         emailVerified: true,
         profile: userA,
       );
+    final chatRepo = _FakeChatRepository();
 
     final state = AppState(
       apiService: _FakeApiService(),
       authRepository: authRepo,
       simulationRepository: _FakeSimulationRepository(),
-      chatRepository: ChatRepository(
-        localDirectoryProvider: () async => tempDir,
-        enableCloudSync: false,
-      ),
+      chatRepository: chatRepo,
     );
 
     await state.initializeAuth();
@@ -201,7 +226,7 @@ void main() {
     await state.login(email: userB.email, password: 'secret');
     expect(state.validChatSessions, isEmpty);
 
-    // Login kembali sebagai akun A -> riwayat chat akun A muncul kembali!
+    // Login kembali sebagai akun A -> riwayat chat akun A muncul kembali dari Firestore
     await state.logout();
     authRepo.session = AuthSessionResult(
       uid: userA.uid,

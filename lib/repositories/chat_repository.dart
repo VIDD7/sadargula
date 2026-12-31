@@ -1,184 +1,99 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
 
+import '../core/constants/app_constants.dart';
 import '../models/chat_models.dart';
 
-typedef LocalDirectoryProvider = Future<Directory> Function();
-
-/// Menyimpan dan memuat riwayat sesi chat AI per akun (`uid`).
+/// Menyimpan, memuat, dan membersihkan otomatis (retensi 30 hari) riwayat chat AI
+/// langsung di Cloud Firestore (`users/{uid}/chat_sessions/{sessionId}`).
 ///
-/// Menggunakan penyimpanan lokal JSON (instan & bekerja offline/saat keluar app)
-/// sekaligus sinkronisasi Cloud Firestore (`users/{uid}/chat_sessions`) secara aman.
+/// SDK Cloud Firestore di Android/iOS sudah memiliki cache lokal & dukungan offline
+/// bawaan, sehingga tidak perlu duplikasi file JSON manual di perangkat.
 class ChatRepository {
-  ChatRepository({
-    FirebaseFirestore? firestore,
-    LocalDirectoryProvider? localDirectoryProvider,
-    this.enableCloudSync = true,
-  }) : _firestoreOverride = firestore,
-       _localDirectoryProvider =
-           localDirectoryProvider ?? getApplicationDocumentsDirectory;
+  ChatRepository({FirebaseFirestore? firestore})
+    : _firestoreOverride = firestore;
 
   final FirebaseFirestore? _firestoreOverride;
-  final LocalDirectoryProvider _localDirectoryProvider;
-  final bool enableCloudSync;
 
+  // Akses instance Firestore secara lazy agar aman saat dipakai di unit test
   FirebaseFirestore get _db =>
       _firestoreOverride ?? FirebaseFirestore.instance;
 
-  String _safeUid(String uid) =>
-      uid.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
-
-  Future<File> _localFile(String uid) async {
-    final dir = await _localDirectoryProvider();
-    return File('${dir.path}/chat_sessions_${_safeUid(uid)}.json');
+  CollectionReference<Map<String, dynamic>> _sessionsRef(String uid) {
+    return _db.collection('users').doc(uid).collection('chat_sessions');
   }
 
-  /// Muat seluruh sesi chat aktif (<= 30 hari) milik akun `uid`, terbaru di atas.
-  Future<List<ChatSession>> fetchSessions(String uid, {int limit = 30}) async {
+  /// Ambil sesi chat milik user dari `users/{uid}/chat_sessions` (terbaru di atas).
+  /// Sesi yang melewati batas retensi 30 hari otomatis dihapus dari Cloud Firestore.
+  Future<List<ChatSession>> fetchSessions(
+    String uid, {
+    int limit = 30,
+  }) async {
     if (uid.trim().isEmpty) return const [];
 
-    final mergedById = <String, ChatSession>{};
+    final snapshot = await _sessionsRef(
+      uid,
+    ).orderBy('updated_at', descending: true).limit(limit).get();
 
-    // 1. Baca riwayat lokal terlebih dahulu agar cepat & tetap jalan walau offline
-    final localSessions = await _readLocalSessions(uid);
-    for (final session in localSessions) {
-      if (!session.isExpired && session.id.isNotEmpty) {
-        mergedById[session.id] = session;
+    final activeSessions = <ChatSession>[];
+    final expiredIds = <String>[];
+
+    for (final doc in snapshot.docs) {
+      final parsed = ChatSession.fromMap(doc.data());
+      final session = parsed.id.isEmpty ? parsed.copyWith(id: doc.id) : parsed;
+      if (session.isExpired) {
+        expiredIds.add(doc.id);
+      } else {
+        activeSessions.add(session);
       }
     }
 
-    // 2. Gabungkan dengan Cloud Firestore bila sinkronisasi aktif
-    if (enableCloudSync) {
-      try {
-        final snapshot = await _db
-            .collection('users')
-            .doc(uid)
-            .collection('chat_sessions')
-            .orderBy('updated_at', descending: true)
-            .limit(limit)
-            .get();
-
-        for (final doc in snapshot.docs) {
-          final parsed = ChatSession.fromMap(doc.data());
-          final session = parsed.id.isEmpty
-              ? parsed.copyWith(id: doc.id)
-              : parsed;
-          if (session.isExpired) continue;
-
-          final existing = mergedById[session.id];
-          if (existing == null ||
-              session.updatedAt.isAfter(existing.updatedAt) ||
-              session.messages.length > existing.messages.length) {
-            mergedById[session.id] = session;
-          }
-        }
-      } catch (e) {
-        // Tetap gunakan riwayat lokal jika aturan cloud/jaringan belum tersedia
-        debugPrint('[CHAT CLOUD LOAD SKIP] $e');
-      }
+    // Hapus otomatis dokumen kedaluwarsa (> 30 hari) di Cloud Firestore
+    if (expiredIds.isNotEmpty) {
+      await _deleteExpiredDocs(uid, expiredIds);
     }
 
-    final sorted = mergedById.values.toList()
-      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
-    final trimmed = sorted.take(limit).toList();
-
-    // Rapikan cache lokal agar sesi kedaluwarsa terhapus otomatis
-    await _writeLocalSessions(uid, trimmed);
-    return trimmed;
+    return activeSessions;
   }
 
-  /// Simpan atau perbarui satu sesi chat (lokal + Cloud Firestore).
+  /// Simpan atau perbarui satu sesi chat ke Cloud Firestore.
+  /// Menyertakan field `expires_at` (Timestamp +30 hari) yang siap dipakai Firestore TTL Policy.
   Future<void> saveSession({
     required String uid,
     required ChatSession session,
   }) async {
     if (uid.trim().isEmpty || session.id.isEmpty) return;
 
-    final existing = await _readLocalSessions(uid);
-    final updated = <ChatSession>[
-      session,
-      for (final item in existing)
-        if (item.id != session.id && !item.isExpired) item,
-    ]..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    final expiresAt = session.updatedAt.add(
+      const Duration(days: AppConstants.chatRetentionDays),
+    );
 
-    await _writeLocalSessions(uid, updated);
-
-    if (enableCloudSync) {
-      try {
-        await _db
-            .collection('users')
-            .doc(uid)
-            .collection('chat_sessions')
-            .doc(session.id)
-            .set(session.toMap());
-      } catch (e) {
-        debugPrint('[CHAT CLOUD SAVE SKIP] $e');
-      }
-    }
+    await _sessionsRef(uid).doc(session.id).set({
+      ...session.toMap(),
+      'expires_at': Timestamp.fromDate(expiresAt.toUtc()),
+    });
   }
 
-  /// Hapus satu sesi chat dari penyimpanan lokal & Cloud Firestore.
+  /// Hapus satu sesi chat dari Cloud Firestore.
   Future<void> deleteSession({
     required String uid,
     required String sessionId,
   }) async {
     if (uid.trim().isEmpty || sessionId.isEmpty) return;
-
-    final existing = await _readLocalSessions(uid);
-    final remaining = existing.where((item) => item.id != sessionId).toList();
-    await _writeLocalSessions(uid, remaining);
-
-    if (enableCloudSync) {
-      try {
-        await _db
-            .collection('users')
-            .doc(uid)
-            .collection('chat_sessions')
-            .doc(sessionId)
-            .delete();
-      } catch (e) {
-        debugPrint('[CHAT CLOUD DELETE SKIP] $e');
-      }
-    }
+    await _sessionsRef(uid).doc(sessionId).delete();
   }
 
-  Future<List<ChatSession>> _readLocalSessions(String uid) async {
+  Future<void> _deleteExpiredDocs(String uid, List<String> expiredIds) async {
     try {
-      final file = await _localFile(uid);
-      if (!await file.exists()) return const [];
-      final raw = await file.readAsString();
-      if (raw.trim().isEmpty) return const [];
-
-      final decoded = jsonDecode(raw);
-      if (decoded is! List) return const [];
-
-      final sessions = <ChatSession>[];
-      for (final item in decoded) {
-        if (item is Map<String, dynamic>) {
-          sessions.add(ChatSession.fromMap(item));
-        }
+      final batch = _db.batch();
+      final col = _sessionsRef(uid);
+      for (final id in expiredIds) {
+        batch.delete(col.doc(id));
       }
-      return sessions;
+      await batch.commit();
     } catch (e) {
-      debugPrint('[CHAT LOCAL READ ERROR] $e');
-      return const [];
-    }
-  }
-
-  Future<void> _writeLocalSessions(
-    String uid,
-    List<ChatSession> sessions,
-  ) async {
-    try {
-      final file = await _localFile(uid);
-      final encoded = jsonEncode(sessions.map((s) => s.toMap()).toList());
-      await file.writeAsString(encoded, flush: true);
-    } catch (e) {
-      debugPrint('[CHAT LOCAL WRITE ERROR] $e');
+      // Jangan blokir pemuatan chat aktif jika pembersihan batch sementara gagal
+      debugPrint('[FIRESTORE CHAT EXPIRED CLEANUP ERROR] $e');
     }
   }
 }
