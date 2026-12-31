@@ -160,8 +160,9 @@ d) Kamera, Deteksi Label, dan Baca Teks (seperti LATIHAN COMPUTER VISION)
 
 7) Profil (Tab 5)
    - Tempat mengubah foto profil, data diri, email, kata sandi, bahasa
-     (Indonesia / Inggris), satuan gula (gram / sendok teh), dan tombol
-     keluar akun.
+     (Indonesia / Inggris), satuan gula (gram / sendok teh), keluar
+     akun, serta tombol Hapus Akun permanen (menghapus profil, seluruh
+     riwayat scan, riwayat chat, dan akun login setelah konfirmasi ulang).
 
 
 ------------------------------------------------------------------------
@@ -328,3 +329,10 @@ c) Lapisan di Dalam Botol
    edukasi umum tentang label minuman dan gula harian. Jika pengguna
    menanyakan soal penyakit, obat, atau diagnosis, Tanya AI akan
    menolak memberi saran medis dan mengarahkan ke tenaga kesehatan.
+
+7) "Bagaimana kalau pengguna ingin menghapus akun dan semua datanya?"
+   Jawab: Di halaman Profil tersedia menu Hapus Akun. Sebelum dihapus,
+   pengguna diminta konfirmasi ulang (memasukkan kata sandi untuk akun
+   email, atau konfirmasi ulang Akun Google). Setelah terkonfirmasi,
+   aplikasi menghapus profil, seluruh riwayat scan, riwayat chat AI di
+   Firestore, lalu menghapus akun login secara permanen.

@@ -27,6 +27,13 @@ class AuthService {
 
   User? get currentUser => _auth.currentUser;
 
+  /// Bernilai true jika akun saat ini memiliki login Email & Kata Sandi.
+  bool get currentUserUsesPassword {
+    final user = _auth.currentUser;
+    if (user == null) return false;
+    return user.providerData.any((info) => info.providerId == 'password');
+  }
+
   Stream<User?> get authStateChanges => _auth.authStateChanges();
 
   Future<void> _ensureGoogleInitialized() {
@@ -193,6 +200,93 @@ class AuthService {
       );
       await user.reauthenticateWithCredential(credential);
       await user.updatePassword(newPassword);
+    } on FirebaseAuthException catch (e) {
+      throw AuthException(e.code, _mapAuthError(e.code, language));
+    }
+  }
+
+  /// Verifikasi ulang identitas (kata sandi atau Google) sebelum menghapus akun permanen.
+  /// Mengembalikan `false` jika pengguna membatalkan pemilih akun Google.
+  Future<bool> reauthenticateForDeletion({
+    String? currentPassword,
+    AppLanguage language = AppLanguage.id,
+  }) async {
+    final isId = language == AppLanguage.id;
+    final user = _auth.currentUser;
+    if (user == null) {
+      throw AuthException(
+        'no-current-user',
+        isId
+            ? 'Sesi login tidak ditemukan. Silakan masuk kembali.'
+            : 'No active session found. Please sign in again.',
+      );
+    }
+
+    try {
+      if (currentUserUsesPassword) {
+        final email = user.email;
+        final pass = currentPassword ?? '';
+        if (email == null || pass.isEmpty) {
+          throw AuthException(
+            'missing-password',
+            isId
+                ? 'Masukkan kata sandi saat ini untuk konfirmasi.'
+                : 'Enter your current password to confirm.',
+          );
+        }
+        final credential = EmailAuthProvider.credential(
+          email: email,
+          password: pass,
+        );
+        await user.reauthenticateWithCredential(credential);
+        return true;
+      }
+
+      // Akun Google: minta konfirmasi ulang lewat Google Sign-In
+      await _ensureGoogleInitialized();
+      final googleUser = await GoogleSignIn.instance.authenticate();
+      final idToken = googleUser.authentication.idToken;
+      if (idToken == null || idToken.isEmpty) {
+        throw AuthException(
+          'missing-google-id-token',
+          isId
+              ? 'Konfirmasi akun Google gagal. Silakan coba lagi.'
+              : 'Google account confirmation failed. Please try again.',
+        );
+      }
+      final credential = GoogleAuthProvider.credential(idToken: idToken);
+      await user.reauthenticateWithCredential(credential);
+      return true;
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        return false;
+      }
+      throw AuthException(
+        'google-reauth-${e.code.name}',
+        isId
+            ? 'Gagal mengonfirmasi akun Google. Pastikan akun Google aktif di perangkatmu.'
+            : 'Failed to confirm Google account. Check your Google account on this device.',
+      );
+    } on FirebaseAuthException catch (e) {
+      throw AuthException(e.code, _mapAuthError(e.code, language));
+    }
+  }
+
+  /// Menghapus akun aktif secara permanen dari Firebase Authentication.
+  Future<void> deleteCurrentUserAccount({
+    AppLanguage language = AppLanguage.id,
+  }) async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+    try {
+      await user.delete();
+      if (_googleInitFuture != null) {
+        try {
+          await GoogleSignIn.instance.signOut();
+        } catch (_) {
+          // Abaikan bila sesi Google sudah bersih.
+        }
+      }
     } on FirebaseAuthException catch (e) {
       throw AuthException(e.code, _mapAuthError(e.code, language));
     }

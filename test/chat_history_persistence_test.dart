@@ -36,6 +36,21 @@ class _FakeAuthRepository implements AuthRepository {
     session = null;
   }
 
+  bool deleteCalled = false;
+
+  @override
+  bool get currentUserUsesPassword => true;
+
+  @override
+  Future<bool> deleteAccount({
+    String? currentPassword,
+    AppLanguage language = AppLanguage.id,
+  }) async {
+    deleteCalled = true;
+    session = null;
+    return true;
+  }
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -237,5 +252,36 @@ void main() {
     await state.login(email: userA.email, password: 'secret');
     expect(state.validChatSessions.length, 1);
     expect(state.validChatSessions.first.title, 'Pertanyaan akun A');
+  });
+
+  test('deleteAccount menghapus sesi aktif dan membersihkan seluruh state lokal', () async {
+    final user = _makeUser('uid-del');
+    final authRepo = _FakeAuthRepository()
+      ..session = AuthSessionResult(
+        uid: user.uid,
+        email: user.email,
+        emailVerified: true,
+        profile: user,
+      );
+    final chatRepo = _FakeChatRepository();
+
+    final state = AppState(
+      apiService: _FakeApiService(),
+      authRepository: authRepo,
+      simulationRepository: _FakeSimulationRepository(),
+      chatRepository: chatRepo,
+    );
+
+    await state.initializeAuth();
+    await state.sendChatMessage('Tes sebelum hapus akun');
+    expect(state.isLoggedIn, isTrue);
+    expect(state.validChatSessions.length, 1);
+
+    final deleted = await state.deleteAccount(currentPassword: 'secret123');
+    expect(deleted, isTrue);
+    expect(authRepo.deleteCalled, isTrue);
+    expect(state.isLoggedIn, isFalse);
+    expect(state.validChatSessions, isEmpty);
+    expect(state.history, isEmpty);
   });
 }

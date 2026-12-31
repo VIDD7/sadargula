@@ -88,6 +88,7 @@ class AppState extends ChangeNotifier {
   bool get isLoggedIn => _isLoggedIn;
   bool get needsEmailVerification => _needsEmailVerification;
   bool get needsProfileSetup => _needsProfileSetup;
+  bool get currentUserUsesPassword => _authRepository.currentUserUsesPassword;
   String? get pendingAuthEmail => _pendingAuthEmail;
   String? get pendingDisplayName => _pendingDisplayName;
   String? get authInitError => _authInitError;
@@ -398,11 +399,28 @@ class AppState extends ChangeNotifier {
 
   Future<void> logout() async {
     await _authRepository.logout();
+    _clearSessionState();
+  }
+
+  /// Menghapus akun pengguna dan seluruh riwayatnya secara permanen.
+  /// Mengembalikan `false` jika pengguna membatalkan konfirmasi Google.
+  Future<bool> deleteAccount({String? currentPassword}) async {
+    final deleted = await _authRepository.deleteAccount(
+      currentPassword: currentPassword,
+      language: lang,
+    );
+    if (!deleted) return false;
+    _clearSessionState();
+    return true;
+  }
+
+  void _clearSessionState() {
     _isLoggedIn = false;
     _needsEmailVerification = false;
     _needsProfileSetup = false;
     _pendingAuthUid = null;
     _pendingAuthEmail = null;
+    _pendingDisplayName = null;
     _currentTabIndex = 0;
     _historySubTab = 0;
     _insightSubTab = 0;

@@ -477,9 +477,10 @@ def render_privacy_policy_page() -> str:
 
       <h2>4. Kontrol &amp; Penghapusan Data</h2>
       <p>
-        Pengguna dapat memperbarui profil atau menghapus riwayat simulasi kapan saja langsung dari dalam
-        aplikasi. Untuk permintaan penghapusan akun beserta seluruh data terkait, silakan hubungi pengembang
-        melalui tombol kontak di bawah.
+        Pengguna dapat memperbarui profil, menghapus riwayat simulasi, atau menghapus akun secara
+        permanen langsung dari dalam aplikasi melalui menu <strong>Profil &rarr; Hapus Akun</strong>
+        (seluruh data profil, riwayat pindai, dan riwayat chat akan ikut dihapus). Jika mengalami
+        kendala, kamu juga dapat menghubungi pengembang melalui tombol kontak di bawah.
       </p>
 
       <h2>5. Kontak</h2>

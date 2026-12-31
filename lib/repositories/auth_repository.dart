@@ -37,6 +37,7 @@ class AuthRepository {
   bool get hasActiveSession => _authService.currentUser != null;
   String? get currentUid => _authService.currentUser?.uid;
   String? get currentEmail => _authService.currentUser?.email;
+  bool get currentUserUsesPassword => _authService.currentUserUsesPassword;
 
   Future<AuthSessionResult?> restoreSession() async {
     final user = _authService.currentUser;
@@ -304,4 +305,32 @@ class AuthRepository {
   }
 
   Future<void> logout() => _authService.signOut();
+
+  /// Menghapus akun dan seluruh data Firestore secara permanen.
+  /// Urutan aman: konfirmasi ulang identitas -> hapus data Firestore -> hapus akun Auth.
+  /// Mengembalikan `false` jika pengguna membatalkan konfirmasi Google.
+  Future<bool> deleteAccount({
+    String? currentPassword,
+    AppLanguage language = AppLanguage.id,
+  }) async {
+    final uid = _authService.currentUser?.uid;
+    if (uid == null || uid.isEmpty) {
+      throw AuthException(
+        'no-current-user',
+        language == AppLanguage.id
+            ? 'Sesi login tidak ditemukan. Silakan masuk kembali.'
+            : 'No active session found. Please sign in again.',
+      );
+    }
+
+    final confirmed = await _authService.reauthenticateForDeletion(
+      currentPassword: currentPassword,
+      language: language,
+    );
+    if (!confirmed) return false;
+
+    await _firestoreService.deleteAllUserData(uid);
+    await _authService.deleteCurrentUserAccount(language: language);
+    return true;
+  }
 }

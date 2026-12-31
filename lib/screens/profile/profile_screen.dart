@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../models/user_profile.dart';
 import '../../providers/app_state.dart';
+import '../../services/auth_service.dart';
 import '../../widgets/segmented_toggle.dart';
 import 'change_email_screen.dart';
 import 'change_password_screen.dart';
@@ -254,6 +255,45 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
     if (confirmed == true) {
       await state.logout();
+    }
+  }
+
+  Future<void> _confirmDeleteAccount(
+    BuildContext context,
+    AppState state,
+  ) async {
+    final isId = state.lang == AppLanguage.id;
+    final deleted = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => _DeleteAccountDialog(
+        isId: isId,
+        usesPassword: state.currentUserUsesPassword,
+        onConfirmDelete: (password) async {
+          final photoPath = state.user.photoPath;
+          final ok = await state.deleteAccount(currentPassword: password);
+          if (ok && photoPath != null && photoPath.trim().isNotEmpty) {
+            try {
+              final appDir = await getApplicationDocumentsDirectory();
+              await _deleteOldLocalPhoto(photoPath, appDir.path);
+            } catch (_) {
+              // Abaikan bila foto lokal sudah tidak ada.
+            }
+          }
+          return ok;
+        },
+      ),
+    );
+    if (deleted == true && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isId
+                ? 'Akun dan seluruh data berhasil dihapus.'
+                : 'Account and all data have been permanently deleted.',
+          ),
+        ),
+      );
     }
   }
 
@@ -561,6 +601,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: Text(s.logout),
           ),
         ),
+        const SizedBox(height: 8),
+        Center(
+          child: TextButton(
+            onPressed: () => _confirmDeleteAccount(context, state),
+            style: TextButton.styleFrom(
+              foregroundColor: const Color(0xFFB42318),
+            ),
+            child: Text(
+              s.deleteAccount,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -632,6 +688,177 @@ class _MenuRow extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _DeleteAccountDialog extends StatefulWidget {
+  final bool isId;
+  final bool usesPassword;
+  final Future<bool> Function(String? password) onConfirmDelete;
+
+  const _DeleteAccountDialog({
+    required this.isId,
+    required this.usesPassword,
+    required this.onConfirmDelete,
+  });
+
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  final TextEditingController _passwordCtrl = TextEditingController();
+  bool _obscurePassword = true;
+  bool _isDeleting = false;
+  String? _errorText;
+
+  @override
+  void dispose() {
+    _passwordCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_isDeleting) return;
+    final password = _passwordCtrl.text;
+
+    if (widget.usesPassword && password.isEmpty) {
+      setState(() {
+        _errorText = widget.isId
+            ? 'Masukkan kata sandi saat ini untuk konfirmasi.'
+            : 'Enter your current password to confirm.';
+      });
+      return;
+    }
+
+    setState(() {
+      _isDeleting = true;
+      _errorText = null;
+    });
+
+    try {
+      final deleted = await widget.onConfirmDelete(
+        widget.usesPassword ? password : null,
+      );
+      if (!mounted) return;
+      if (deleted) {
+        Navigator.of(context).pop(true);
+      } else {
+        setState(() => _isDeleting = false);
+      }
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isDeleting = false;
+        _errorText = e.message;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _isDeleting = false;
+        _errorText = widget.isId
+            ? 'Gagal menghapus akun. Periksa koneksi internetmu lalu coba lagi.'
+            : 'Failed to delete account. Check your internet connection and try again.';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isId = widget.isId;
+    return AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      title: Text(
+        isId ? 'Hapus akun secara permanen?' : 'Delete account permanently?',
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            isId
+                ? 'Profil, riwayat pindai, dan riwayat chat Tanya AI kamu akan dihapus permanen dan tidak bisa dikembalikan.'
+                : 'Your profile, scan history, and Ask AI chat history will be permanently deleted and cannot be recovered.',
+            style: const TextStyle(
+              fontSize: 13,
+              color: AppColors.textSecondary,
+              height: 1.4,
+            ),
+          ),
+          if (widget.usesPassword) ...[
+            const SizedBox(height: 14),
+            TextField(
+              controller: _passwordCtrl,
+              enabled: !_isDeleting,
+              obscureText: _obscurePassword,
+              decoration: InputDecoration(
+                hintText: isId ? 'Kata sandi saat ini' : 'Current password',
+                isDense: true,
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    _obscurePassword
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                    size: 19,
+                  ),
+                  onPressed: () =>
+                      setState(() => _obscurePassword = !_obscurePassword),
+                ),
+              ),
+            ),
+          ] else ...[
+            const SizedBox(height: 10),
+            Text(
+              isId
+                  ? 'Kamu akan diminta konfirmasi singkat lewat Akun Google sebelum akun dihapus.'
+                  : 'You will be asked to confirm via your Google Account before deletion.',
+              style: const TextStyle(
+                fontSize: 12.5,
+                color: AppColors.textSecondary,
+                height: 1.4,
+              ),
+            ),
+          ],
+          if (_errorText != null) ...[
+            const SizedBox(height: 10),
+            Text(
+              _errorText!,
+              style: const TextStyle(
+                fontSize: 12,
+                color: Color(0xFFB42318),
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: _isDeleting ? null : () => Navigator.of(context).pop(false),
+          child: Text(isId ? 'Batal' : 'Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: _isDeleting ? null : _submit,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFFB42318),
+            foregroundColor: AppColors.surface,
+            minimumSize: const Size(0, 40),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+          ),
+          child: _isDeleting
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: AppColors.surface,
+                  ),
+                )
+              : Text(isId ? 'Hapus Permanen' : 'Delete Permanently'),
+        ),
+      ],
     );
   }
 }

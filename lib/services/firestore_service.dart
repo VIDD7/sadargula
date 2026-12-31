@@ -119,4 +119,31 @@ class FirestoreService {
 
     await _userDoc(uid).set(updates, SetOptions(merge: true));
   }
+
+  /// Menghapus seluruh data milik pengguna di Firestore (riwayat scan, riwayat chat, dan profil).
+  Future<void> deleteAllUserData(String uid) async {
+    if (uid.trim().isEmpty) return;
+
+    await _deleteCollectionInBatches(_userDoc(uid).collection('scan_history'));
+    await _deleteCollectionInBatches(_userDoc(uid).collection('chat_sessions'));
+    await _userDoc(uid).delete();
+  }
+
+  Future<void> _deleteCollectionInBatches(
+    CollectionReference<Map<String, dynamic>> collection,
+  ) async {
+    const batchLimit = 300;
+    while (true) {
+      final snapshot = await collection.limit(batchLimit).get();
+      if (snapshot.docs.isEmpty) break;
+
+      final batch = _firestore.batch();
+      for (final doc in snapshot.docs) {
+        batch.delete(doc.reference);
+      }
+      await batch.commit();
+
+      if (snapshot.docs.length < batchLimit) break;
+    }
+  }
 }

@@ -121,6 +121,7 @@ class AppStrings {
   String get menuLanguage => _id ? 'Bahasa' : 'Language';
   String get menuUnit => _id ? 'Satuan Takar' : 'Sugar Unit';
   String get logout => _id ? 'Keluar' : 'Log Out';
+  String get deleteAccount => _id ? 'Hapus Akun' : 'Delete Account';
   String get nameField => _id ? 'Nama' : 'Name';
   String get birthDateField => _id ? 'Tanggal lahir' : 'Birth date';
   String get genderField => _id ? 'Jenis kelamin' : 'Gender';
