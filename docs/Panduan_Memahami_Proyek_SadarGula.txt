@@ -1,0 +1,296 @@
+========================================================================
+PANDUAN MEMAHAMI PROYEK TUGAS BESAR — SADAR GULA
+Mata Kuliah: Pemrograman Aplikasi Bergerak (Flutter)
+========================================================================
+
+Catatan ini disusun sebagai pegangan belajar bersama untuk seluruh
+anggota kelompok supaya kita benar-benar paham isi proyek Sadar Gula,
+mulai dari tujuan aplikasi, alur layar, sampai fungsi tiap folder dan
+file saat nanti presentasi atau ditanya dosen.
+
+
+------------------------------------------------------------------------
+1. APA ITU SADAR GULA?
+------------------------------------------------------------------------
+Banyak orang membeli minuman kemasan tanpa benar-benar tahu seberapa
+banyak gula yang ada di dalamnya. Angka "24 g" di belakang botol sering
+terasa kecil, padahal 24 gram gula itu setara dengan 6 sendok teh.
+
+Sadar Gula dibuat untuk menjawab masalah itu. Pengguna cukup memotret
+label informasi nilai gizi di kemasan minuman, lalu aplikasi akan:
+- Membaca angka gula, energi, natrium, lemak jenuh, dan daftar bahan.
+- Mengubah angka tersebut menjadi gambaran botol visual supaya isi
+  minuman bisa langsung dibayangkan.
+- Membandingkan gula minuman dengan batas harian masing-masing pengguna
+  berdasarkan pedoman AHA (American Heart Association).
+- Menyimpan riwayat minuman yang pernah dicek agar bisa dibandingkan
+  dua minuman sekaligus.
+- Menyediakan materi bacaan singkat dan ruang Tanya AI untuk bertanya
+  seputar label gizi.
+
+Catatan penting soal privasi:
+Foto kemasan yang diambil kamera hanya dipakai sebentar untuk membaca
+tulisannya. Setelah teksnya terbaca, foto langsung dihapus dan tidak
+disimpan ke mana pun. Yang disimpan di akun pengguna hanya teks dan
+angkanya saja.
+
+
+------------------------------------------------------------------------
+2. HUBUNGAN PROYEK INI DENGAN MATERI PRAKTIKUM KULIAH
+------------------------------------------------------------------------
+Meskipun fitur Sadar Gula cukup lengkap, hampir semua pondasinya berasal
+dari materi yang memang sudah kita pelajari di praktikum semester ini:
+
+a) Tampilan & Navigasi (seperti latihan dasar & proyek contoh MedTime)
+   - Pemisahan halaman ke dalam folder screens/ sesuai fiturnya.
+   - Pemakaian StatelessWidget untuk tampilan statis dan StatefulWidget
+     untuk halaman yang punya input atau perubahan tampilan.
+   - Perpindahan halaman memakai Navigator.push / pop serta bilah menu
+     bawah (bottom navigation) untuk 5 menu utama.
+   - Pemusatan warna di satu file (app_colors.dart) supaya seluruh
+     aplikasi seragam dan gampang diganti kalau perlu.
+
+b) Pengambilan Data dari Layanan Luar (seperti LATIHAN 9 API & LATIHAN 10)
+   - Menggunakan paket http untuk mengirim dan menerima data JSON lewat
+     file api_service.dart.
+   - Dipakai untuk membaca angka gizi dari teks label, mengirim
+     pertanyaan ke Tanya AI, dan mengirim kode verifikasi email.
+
+c) Akun Pengguna & Penyimpanan Data (seperti LATIHAN 13 FIREBASE)
+   - Login dan daftar akun memakai Firebase Auth (Email/Sandi dan akun
+     Google).
+   - Data profil, riwayat hasil scan, dan riwayat chat Tanya AI disimpan
+     di Cloud Firestore berdasarkan identitas akun masing-masing
+     pengguna, jadi data antar akun tidak pernah tercampur.
+
+d) Kamera, Deteksi Label, dan Baca Teks (seperti LATIHAN COMPUTER VISION)
+   - Sama seperti latihan object_detection, aplikasi memakai model
+     deteksi yang ditaruh di folder assets/models/ untuk mencari kotak
+     tabel nilai gizi dan daftar komposisi pada foto.
+   - Sama seperti latihan oocr, aplikasi memakai Google ML Kit Text
+     Recognition untuk membaca huruf dan angka dari potongan foto tadi
+     langsung di HP tanpa perlu mengunggah fotonya.
+
+
+------------------------------------------------------------------------
+3. ALUR PENGGUNAAN APLIKASI DARI AWAL SAMPAI AKHIR
+------------------------------------------------------------------------
+1) Masuk / Daftar Akun
+   - Saat pertama kali membuka aplikasi, pengguna melihat layar perkenalan
+     singkat lalu masuk ke halaman Login.
+   - Pengguna bisa daftar memakai Email dan kata sandi (dilanjutkan
+     verifikasi kode 6 digit yang dikirim ke email) atau langsung masuk
+     memakai Akun Google.
+   - Untuk pengguna baru, aplikasi meminta pengisian data profil singkat
+     (nama, tanggal lahir, jenis kelamin, dan berat badan opsional).
+     Data usia dan jenis kelamin dipakai menghitung batas gula harian.
+
+2) Beranda (Tab 1)
+   - Menampilkan sapaan pengguna beserta batas gula harian pribadinya
+     (misalnya 36 g untuk pria dewasa, 25 g untuk wanita dewasa dan
+     anak usia 2-18 tahun).
+   - Menampilkan panduan kadar gula dalam 5 tingkat (Bebas, Rendah,
+     Sedang, Tinggi, Ekstra) yang bisa diketuk untuk melihat penjelasan.
+   - Menyediakan jalan pintas ke fitur utama, daftar minuman yang
+     terakhir dipindai, dan kartu bacaan wawasan.
+
+3) Pindai Kemasan (Tab Tengah)
+   - Pengguna bisa mengetik nama minuman (opsional), lalu mengambil foto
+     label gizi lewat kamera atau memilih dari galeri.
+   - Jika label terlipat atau buram, tersedia tombol Input Manual.
+   - Setelah foto dibaca, pengguna diarahkan ke halaman pratinjau hasil
+     pindai untuk memeriksa angka. Kalau ada angka yang kurang tepat,
+     pengguna bisa membenarkannya lewat tombol Edit sebelum lanjut.
+
+4) Hasil Simulasi Botol
+   - Menampilkan gambar botol berisi lapisan air, gula, lemak jenuh,
+     dan garam/natrium yang digambar sesuai proporsi volumenya.
+   - Menampilkan berapa persen gula minuman ini dibanding batas harian
+     pengguna, perkiraan menit jalan santai yang setara dengan kalori
+     gulanya, rincian tiap lapisan, daftar bahan, dan catatan edukatif.
+
+5) Riwayat & Bandingkan (Tab 2)
+   - Tab pertama menampilkan daftar minuman yang pernah dipindai,
+     lengkap dengan kotak pencarian dan tombol hapus.
+   - Tab kedua (Bandingkan) menampilkan dua botol minuman berdampingan
+     dengan skala ukuran yang sama supaya perbedaannya langsung terlihat
+     jelas, ditambah tabel perbandingan angka dan selisih gulanya.
+
+6) Wawasan: Materi & Tanya AI (Tab 4)
+   - Tab Materi berisi bacaan edukasi cara membaca label gizi, batas
+     harian, serta nama lain gula tersembunyi di komposisi.
+   - Tab Tanya AI memungkinkan pengguna bertanya soal gula minuman,
+     termasuk langsung menanyakan minuman yang terakhir dipindai.
+     Riwayat percakapan tersimpan di akun pengguna selama 30 hari dan
+     otomatis dibersihkan jika sudah lewat 30 hari.
+
+7) Profil (Tab 5)
+   - Tempat mengubah foto profil, data diri, email, kata sandi, bahasa
+     (Indonesia / Inggris), satuan gula (gram / sendok teh), dan tombol
+     keluar akun.
+
+
+------------------------------------------------------------------------
+4. PETA FOLDER DAN FUNGSI FILE PENTING
+------------------------------------------------------------------------
+Agar mudah saat mencari kode atau menjelaskan pembagian kerja di kelas:
+
+lib/
+  main.dart
+    -> Titik awal aplikasi dijalankan. Menyiapkan Firebase, mengatur
+       tema warna, dan memilih halaman awal (apakah ke layar login,
+       verifikasi email, isi profil, atau langsung masuk ke Beranda).
+
+  core/
+    constants/app_colors.dart
+      -> Menyimpan daftar warna utama aplikasi (hijau tua solid, warna
+         latar, warna teks, dan warna isi lapisan botol).
+    constants/app_constants.dart
+      -> Menyimpan angka patokan tetap seperti batas gula AHA (36 g dan
+         25 g), konversi 1 sendok teh = 4 gram, massa jenis bahan untuk
+         simulasi botol, dan alamat layanan online.
+    theme/app_theme.dart
+      -> Mengatur gaya tombol, kotak input, kartu, dan huruf secara
+         menyeluruh.
+    utils/aha_calculator.dart
+      -> Berisi rumus menghitung umur, batas gula harian AHA, persentase
+         terhadap batas harian, dan perkiraan menit jalan santai.
+    utils/bottle_layer_calculator.dart
+      -> Menghitung tinggi masing-masing lapisan di dalam botol dari
+         angka gram/miligram pada label gizi.
+    l10n/app_strings.dart
+      -> Menyimpan teks dua bahasa (Indonesia dan Inggris).
+
+  models/
+    user_profile.dart     -> Struktur data profil pengguna.
+    drink_simulation.dart -> Struktur data satu hasil scan minuman.
+    bottle_layer.dart     -> Struktur data tiap lapisan di dalam botol.
+    chat_models.dart      -> Struktur data sesi dan pesan Tanya AI.
+    insight_article.dart  -> Struktur data artikel materi bacaan.
+
+  providers/
+    app_state.dart
+      -> Pusat penyimpanan kondisi aplikasi yang dibagikan ke semua
+         halaman memakai Provider (siapa yang login, tab aktif, daftar
+         riwayat scan, daftar chat AI, bahasa, dan satuan gula).
+
+  repositories/
+    auth_repository.dart       -> Menghubungkan proses masuk/daftar akun
+                                  dengan data profil di Firestore.
+    simulation_repository.dart -> Membaca, menyimpan, dan menghapus
+                                  riwayat scan di Firestore.
+    chat_repository.dart       -> Membaca, menyimpan, dan menghapus
+                                  otomatis riwayat chat > 30 hari di
+                                  Firestore.
+
+  services/
+    auth_service.dart           -> Urusan masuk Email/Sandi dan Google.
+    firestore_service.dart      -> Urusan baca/tulis profil pengguna.
+    label_detector_service.dart -> Mencari kotak tabel gizi & komposisi
+                                   pada foto memakai model deteksi.
+    ocr_service.dart            -> Membaca huruf dan angka pada foto
+                                   memakai Google ML Kit.
+    api_service.dart            -> Mengirim permintaan ke layanan
+                                   pengolahan teks, Tanya AI, dan email.
+
+  screens/
+    main_shell.dart             -> Wadah utama 5 tab dengan bilah bawah.
+    auth/                       -> Halaman perkenalan, login, daftar,
+                                   dan isi profil awal.
+    home/home_screen.dart       -> Halaman Beranda.
+    simulate/                   -> Halaman kamera pindai, pratinjau
+                                   hasil baca, edit manual, dan hasil
+                                   simulasi botol.
+    history/                    -> Halaman daftar riwayat & bandingkan.
+    insight/                    -> Halaman daftar materi, detail bacaan,
+                                   dan ruang Tanya AI.
+    profile/                    -> Halaman profil & pengaturan akun.
+
+  widgets/
+    app_bottom_nav.dart         -> Bilah navigasi bawah dengan tombol
+                                   pindai di tengah.
+    bottle_painter.dart &
+    bottle_visualizer.dart      -> Menggambar bentuk botol transparan
+                                   dan isi lapisannya memakai CustomPaint.
+    segmented_toggle.dart       -> Tombol sakelar geser (misal GRAM/SDT,
+                                   Materi/Tanya AI).
+    google_sign_in_button.dart  -> Tombol Masuk dengan Google.
+
+backend_api/
+  app/main.py                   -> Daftar alamat layanan yang dipanggil
+                                   aplikasi serta halaman web unduh APK
+                                   dan kebijakan privasi.
+  app/parser.py                 -> Membaca teks mentah dari label gizi
+                                   dan mengambil angkanya (takaran saji,
+                                   gula, energi, natrium, lemak jenuh).
+  app/chat_service.py           -> Menjawab pertanyaan Tanya AI dengan
+                                   batasan agar tidak memberi diagnosis
+                                   medis.
+  app/verification_service.py &
+  app/password_reset_service.py -> Mengirim kode verifikasi 6 digit dan
+                                   tautan atur ulang kata sandi ke email.
+
+
+------------------------------------------------------------------------
+5. PENJELASAN SEDERHANA PERHITUNGAN UTAMA
+------------------------------------------------------------------------
+Bagian ini paling sering ditanyakan saat presentasi, jadi enak kalau
+kita hafal konsep dasarnya:
+
+a) Batas Gula Harian (AHA)
+   - Usia di bawah 2 tahun : disarankan menghindari gula tambahan.
+   - Usia 2 sampai 18 tahun: maksimal 25 gram per hari (sekitar 6 sdt).
+   - Wanita 19 tahun ke atas: maksimal 25 gram per hari (sekitar 6 sdt).
+   - Pria 19 tahun ke atas  : maksimal 36 gram per hari (sekitar 9 sdt).
+   - Konversi sendok teh    : 1 sendok teh dianggap setara 4 gram gula.
+
+b) Perkiraan Jalan Santai
+   - Setiap 1 gram gula menghasilkan 4 kilokalori (kkal).
+   - Aplikasi menghitung energi dari gula lalu membaginya dengan
+     perkiraan pembakaran kalori saat berjalan santai berdasarkan berat
+     badan pengguna (jika belum diisi, memakai patokan 60 kg).
+
+c) Lapisan di Dalam Botol
+   - Gula (gram), lemak jenuh (gram), dan natrium (miligram yang diubah
+     ke perkiraan garam) dikonversi menjadi volume (mL) menggunakan
+     massa jenis masing-masing bahan, lalu digambar bertumpuk di dalam
+     botol. Sisa ruangnya diisi perkiraan air jika "Air" tercantum pada
+     komposisi.
+
+
+------------------------------------------------------------------------
+6. CONTOH PERTANYAAN DOSEN & CARA MENJAWABNYA DENGAN SANTAI
+------------------------------------------------------------------------
+1) "Kenapa foto kemasan tidak disimpan ke database?"
+   Jawab: Supaya lebih menjaga privasi pengguna dan juga menghemat
+   kapasitas penyimpanan. Foto hanya dibaca teksnya di HP, lalu yang
+   disimpan ke Firestore cukup angka dan daftar bahannya saja.
+
+2) "Kenapa pakai Provider untuk mengatur state?"
+   Jawab: Karena banyak halaman butuh data yang sama, misalnya profil
+   pengguna, satuan gram/sendok teh, dan riwayat scan. Dengan Provider
+   (AppState), kalau pengguna ubah satuan di Profil, halaman Beranda,
+   Riwayat, dan Hasil Simulasi langsung ikut berubah otomatis.
+
+3) "Bagaimana cara aplikasi memisahkan data antar pengguna?"
+   Jawab: Di Cloud Firestore, semua data ditaruh di bawah ID akun
+   masing-masing (users -> ID pengguna -> riwayat scan dan riwayat
+   chat). Aturan keamanan Firestore juga dikunci supaya setiap akun
+   hanya boleh membaca dan menulis datanya sendiri.
+
+4) "Kalau foto labelnya buram atau tidak terbaca bagaimana?"
+   Jawab: Aplikasi tetap membawa pengguna ke halaman pratinjau hasil
+   pindai dan menyediakan tombol Edit (serta tombol Input Manual dari
+   awal), jadi pengguna tetap bisa melengkapi angka dan melihat
+   simulasinya.
+
+5) "Apa bedanya riwayat scan dengan riwayat chat AI?"
+   Jawab: Riwayat scan disimpan selama pengguna tidak menghapusnya agar
+   bisa dibandingkan kapan saja. Sedangkan riwayat chat AI diberi batas
+   simpan 30 hari dan otomatis dibersihkan kalau sudah lewat 30 hari.
+
+6) "Apakah Tanya AI bisa dipakai menggantikan dokter?"
+   Jawab: Tidak. Kami sudah memberi keterangan bahwa jawabannya hanya
+   edukasi umum tentang label minuman dan gula harian. Jika pengguna
+   menanyakan soal penyakit, obat, atau diagnosis, Tanya AI akan
+   menolak memberi saran medis dan mengarahkan ke tenaga kesehatan.

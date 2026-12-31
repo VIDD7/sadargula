@@ -262,9 +262,11 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     await _startCamera();
   }
 
-  /// Menjalankan pipeline nyata: YOLO11n deteksi & crop -> ML Kit OCR -> FastAPI /parse-nutrition.
-  Future<({DrinkSimulation draft, List<String> warnings, String? statusNote})>
-  _analyzePhoto(AppState state, String imagePath) async {
+  /// Membaca foto label: deteksi area label -> baca teks -> ubah jadi angka gizi.
+  Future<_ScanAnalysisResult> _analyzePhoto(
+    AppState state,
+    String imagePath,
+  ) async {
     final isId = state.lang == AppLanguage.id;
     final customName = _nameCtrl.text.trim();
     final fallbackName = customName.isNotEmpty
@@ -288,26 +290,24 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       ocr = await _ocrService.extractLabelText(imagePath);
     } catch (e) {
       debugPrint('[OCR PIPELINE ERROR] $e');
-      return (
+      return _ScanAnalysisResult(
         draft: emptyFallback,
         warnings: [
           isId
               ? 'Gagal membaca teks dari gambar. Silakan koreksi melalui tombol Edit.'
               : 'Failed to read text from image. Please adjust via Edit.',
         ],
-        statusNote: null,
       );
     }
 
     if (!ocr.hasAnyText) {
-      return (
+      return _ScanAnalysisResult(
         draft: emptyFallback,
         warnings: [
           isId
               ? 'Teks label tidak terbaca pada foto. Pastikan foto tajam atau gunakan tombol Edit.'
               : 'No label text detected. Ensure the photo is clear or tap Edit.',
         ],
-        statusNote: null,
       );
     }
 
@@ -325,35 +325,32 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                 ? parsed.simulation.name
                 : fallbackName);
 
-      return (
+      return _ScanAnalysisResult(
         draft: parsed.simulation.copyWith(
           id: '',
           name: resolvedName,
           createdAt: DateTime.now(),
         ),
         warnings: parsed.warnings,
-        statusNote: null,
       );
     } on ApiException catch (_) {
-      return (
+      return _ScanAnalysisResult(
         draft: emptyFallback,
         warnings: [
           isId
               ? 'Label belum dapat diproses otomatis. Isi angka label lewat tombol Edit.'
               : 'Could not process the label automatically. Enter values via Edit.',
         ],
-        statusNote: null,
       );
     } catch (e) {
       debugPrint('[PARSE NUTRITION ERROR] $e');
-      return (
+      return _ScanAnalysisResult(
         draft: emptyFallback,
         warnings: [
           isId
               ? 'Label belum terbaca sempurna. Lengkapi angka lewat tombol Edit.'
               : 'Could not read all values. Complete them via Edit.',
         ],
-        statusNote: null,
       );
     }
   }
@@ -471,7 +468,6 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
         builder: (_) => ScanPreviewScreen(
           initialDrink: analysis.draft,
           previewImagePath: imagePath,
-          scanStatusNote: analysis.statusNote,
           parseWarnings: analysis.warnings,
         ),
       ),
@@ -924,4 +920,15 @@ class _CornerBracketsPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// Menampung hasil sementara pembacaan foto label sebelum masuk halaman pratinjau.
+class _ScanAnalysisResult {
+  final DrinkSimulation draft;
+  final List<String> warnings;
+
+  const _ScanAnalysisResult({
+    required this.draft,
+    this.warnings = const [],
+  });
 }
