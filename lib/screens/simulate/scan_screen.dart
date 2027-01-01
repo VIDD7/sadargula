@@ -21,10 +21,12 @@ class ScanScreen extends StatefulWidget {
   State<ScanScreen> createState() => _ScanScreenState();
 }
 
-class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
+class _ScanScreenState extends State<ScanScreen>
+    with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   final TextEditingController _nameCtrl = TextEditingController();
   final ImagePicker _picker = ImagePicker();
   final OcrService _ocrService = OcrService();
+  late final AnimationController _scanLineCtrl;
 
   List<CameraDescription> _cameras = const [];
   CameraController? _controller;
@@ -42,6 +44,8 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
 
   int _cameraToken = 0;
   String? _cameraError;
+  String? _processingImagePath;
+  String _processingStatusText = '';
 
   bool get _shouldCameraRun =>
       _isTabActive &&
@@ -62,11 +66,16 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _scanLineCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1400),
+    );
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _scanLineCtrl.dispose();
     _cameraToken++;
     final old = _controller;
     _controller = null;
@@ -311,6 +320,14 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       );
     }
 
+    if (mounted) {
+      setState(() {
+        _processingStatusText = isId
+            ? 'Menghitung takaran gula...'
+            : 'Calculating sugar values...';
+      });
+    }
+
     try {
       final parsed = await state.parseNutritionText(
         rawText: ocr.rawText,
@@ -445,22 +462,37 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     required String imagePath,
     required bool deleteOnReturn,
   }) async {
+    final isId = state.lang == AppLanguage.id;
     _isRouteCovered = true;
     if (mounted) {
-      setState(() => _isProcessingScan = true);
+      setState(() {
+        _isProcessingScan = true;
+        _processingImagePath = imagePath;
+        _processingStatusText = isId
+            ? 'Mengenali angka pada foto...'
+            : 'Recognizing numbers on photo...';
+      });
+      _scanLineCtrl.repeat(reverse: true);
     } else {
       _isProcessingScan = true;
+      _processingImagePath = imagePath;
     }
     await _stopCamera();
 
     final analysis = await _analyzePhoto(state, imagePath);
     if (!mounted) {
       _isProcessingScan = false;
+      _processingImagePath = null;
       _isRouteCovered = false;
       return;
     }
 
-    setState(() => _isProcessingScan = false);
+    _scanLineCtrl.stop();
+    setState(() {
+      _isProcessingScan = false;
+      _processingImagePath = null;
+      _processingStatusText = '';
+    });
     state.setPendingScan(analysis.draft);
 
     await Navigator.of(context).push<void>(
@@ -555,6 +587,181 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     );
   }
 
+  Widget _buildProcessingOverlay(bool isId) {
+    final photoPath = _processingImagePath;
+    final hasPhoto =
+        photoPath != null &&
+        photoPath.isNotEmpty &&
+        File(photoPath).existsSync();
+    final statusSubtitle = _processingStatusText.isNotEmpty
+        ? _processingStatusText
+        : (isId
+              ? 'Mengenali angka pada foto...'
+              : 'Recognizing numbers on photo...');
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        // Tampilkan foto yang baru diambil agar pengguna melihat labelnya sedang dipindai
+        if (hasPhoto)
+          Image.file(
+            File(photoPath),
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => Container(color: AppColors.primary),
+          )
+        else
+          Container(color: AppColors.primary),
+
+        // Lapisan gelap merata agar bingkai dan garis pindai terlihat tegas
+        Container(color: const Color(0xFF0A241F).withValues(alpha: 0.58)),
+
+        // Kotak fokus + garis pindai bergerak halus naik-turun
+        Center(
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 72),
+            child: SizedBox(
+              width: 248,
+              height: 196,
+              child: Stack(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: AnimatedBuilder(
+                      animation: _scanLineCtrl,
+                      builder: (context, _) {
+                        final topPos = 10 + (_scanLineCtrl.value * 168);
+                        return Stack(
+                          children: [
+                            Positioned(
+                              top: topPos,
+                              left: 8,
+                              right: 8,
+                              child: Container(
+                                height: 3,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(999),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: AppColors.primary.withValues(
+                                        alpha: 0.9,
+                                      ),
+                                      blurRadius: 10,
+                                      spreadRadius: 2,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                  Positioned.fill(
+                    child: CustomPaint(painter: _CornerBracketsPainter()),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+
+        // Kartu status solid di bagian bawah bingkai
+        Positioned(
+          left: 14,
+          right: 14,
+          bottom: 14,
+          child: Container(
+            decoration: BoxDecoration(
+              color: AppColors.primary,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.16),
+                width: 1,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.28),
+                  blurRadius: 14,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(15),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.16),
+                            shape: BoxShape.circle,
+                          ),
+                          alignment: Alignment.center,
+                          child: const SizedBox(
+                            width: 19,
+                            height: 19,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                isId
+                                    ? 'Membaca Tabel Gizi'
+                                    : 'Reading Nutrition Label',
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                statusSubtitle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.white.withValues(alpha: 0.88),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  LinearProgressIndicator(
+                    minHeight: 3,
+                    backgroundColor: Colors.white.withValues(alpha: 0.18),
+                    valueColor: const AlwaysStoppedAnimation<Color>(
+                      Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildViewfinder(BuildContext context, AppState state) {
     final s = state.strings;
     final isId = state.lang == AppLanguage.id;
@@ -575,29 +782,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
           alignment: Alignment.center,
           children: [
             if (_isProcessingScan)
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const SizedBox(
-                    width: 26,
-                    height: 26,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.4,
-                      color: Colors.white,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    isId ? 'Membaca label...' : 'Reading label...',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.white70,
-                    ),
-                  ),
-                ],
-              )
+              _buildProcessingOverlay(isId)
             else if (isLive)
               _buildCameraPreview(controller)
             else if (_isInitializing)
