@@ -14,9 +14,8 @@ class _CalloutEntry {
     : resolvedY = anchorY;
 }
 
-/// Visualisasi botol PET transparan bertepi tegas (#18181B) sesuai desain referensi,
-/// dengan lapisan bahan terukur berbatas jelas dari bawah ke atas:
-/// Natrium (~NaCl) -> Gula -> Bahan Padat -> Air (est.) -> Lemak Jenuh.
+/// Menggambar botol transparan beserta tumpukan lapisan bahan dari bawah ke atas:
+/// Natrium (~NaCl) -> Gula -> Bahan Padat -> Air (perkiraan) -> Lemak Jenuh.
 class BottlePainter extends CustomPainter {
   final List<BottleLayer> layers;
   final double servingSizeMl;
@@ -139,7 +138,7 @@ class BottlePainter extends CustomPainter {
 
       _drawMaterialLayer(canvas, rect, layer);
 
-      // Garis pembatas horizontal tegas antar lapisan sesuai desain referensi
+      // Garis pemisah tipis antar lapisan bahan
       canvas.drawLine(
         Offset(bottleLeft - 1, topY),
         Offset(bottleRight + 1, topY),

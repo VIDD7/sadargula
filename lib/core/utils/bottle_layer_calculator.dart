@@ -18,7 +18,7 @@ class BottleLayerCalculator {
     caseSensitive: false,
   );
 
-  /// Menghitung lapisan komposisi dari bawah ke atas secara deterministik.
+  /// Menghitung urutan lapisan bahan dari bawah ke atas sesuai angka pada label.
   /// Untuk layar Bandingkan, isi [scaleMaxMl] dengan max(servingA, servingB).
   static List<BottleLayer> computeLayers(
     DrinkSimulation drink, {

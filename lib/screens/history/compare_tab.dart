@@ -102,7 +102,7 @@ class CompareTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 4, 18, 28),
       children: [
-        // Pemilih 2 produk berdampingan sesuai referensi desain
+        // Pemilih dua minuman yang dibandingkan
         Row(
           children: [
             Expanded(
@@ -255,7 +255,7 @@ class CompareTab extends StatelessWidget {
         ),
         const SizedBox(height: 12),
 
-        // Tabel perbandingan komposisi saja (tanpa jalan santai & tanpa saran)
+        // Tabel perbandingan nilai gizi
         Card(
           child: Padding(
             padding: const EdgeInsets.all(14),

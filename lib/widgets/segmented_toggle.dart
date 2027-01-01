@@ -9,7 +9,7 @@ class SegmentItem<T> {
   const SegmentItem({required this.value, required this.label});
 }
 
-/// Switch pil tersegmentasi sesuai desain referensi (pil aktif hitam #18181B).
+/// Tombol pilihan geser (contoh: GRAM / SDT atau Materi / Tanya AI).
 class SegmentedToggle<T> extends StatelessWidget {
   final List<SegmentItem<T>> items;
   final T selectedValue;

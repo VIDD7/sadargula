@@ -193,7 +193,7 @@ def verify_email_code(email: str, code: str, lang: str = "id") -> VerifyCodeResp
             remaining_attempts=0,
         )
 
-    # Perbandingan constant-time agar lebih aman dari timing attack
+    # Cocokkan kode verifikasi secara aman
     if not hmac.compare_digest(record.code, code):
         record.attempts += 1
         remaining = max(0, MAX_ATTEMPTS - record.attempts)

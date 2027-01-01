@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/constants/app_colors.dart';
 import '../core/l10n/app_strings.dart';
 
-/// Floating pill bottom navbar sesuai referensi: 5 kolom dengan tombol Pindai
-/// bulat hitam (#18181B) menonjol di tengah agar mudah dijangkau ibu jari.
+/// Navigasi bawah 5 tab dengan tombol Pindai di tengah.
 class AppBottomNav extends StatelessWidget {
   final int currentIndex;
   final AppStrings strings;

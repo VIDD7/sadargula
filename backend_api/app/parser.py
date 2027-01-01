@@ -313,7 +313,7 @@ def parse_nutrition_text(
     ingredients_text: Optional[str] = None,
     use_llm: bool = True,
 ) -> ParseNutritionResponse:
-    """Mengubah teks OCR label menjadi JSON nutrisi (Hybrid LLM terstruktur + fallback Regex)."""
+    """Mengubah teks mentah hasil bacaan label menjadi data angka gizi yang rapi."""
     clean_raw = _normalize_ocr_text(raw_text or "")
     clean_nutr = _normalize_ocr_text(nutrition_text or "")
     clean_ing = _normalize_ocr_text(ingredients_text or "")
@@ -321,7 +321,7 @@ def parse_nutrition_text(
     nutrition_source = clean_nutr.strip() or _isolate_nutrition_block(clean_raw)
     used_yolo_crop = bool(clean_nutr.strip() or clean_ing.strip())
 
-    # 1. Ekstraksi deterministik berbasis Regex (cepat & offline)
+    # 1. Ambil angka utama lewat pencocokan pola teks (regex)
     serving_ml = _extract_serving_ml(nutrition_source)
     if serving_ml is None and clean_raw and nutrition_source != clean_raw:
         serving_ml = _extract_serving_ml(clean_raw)
@@ -346,7 +346,7 @@ def parse_nutrition_text(
 
     parser_method = "yolo_crop_regex" if used_yolo_crop else "regex_local"
 
-    # 2. Penyempurnaan Hybrid LLM (menangani kolom terpisah & typo OCR tanpa mengirim foto)
+    # 2. Bantu rapikan teks tabel 2 kolom atau salah baca huruf lewat AI (hanya teks, tanpa foto)
     if use_llm and settings.is_llm_configured:
         llm_data = _parse_with_llm(clean_raw, clean_nutr, clean_ing)
         if llm_data:

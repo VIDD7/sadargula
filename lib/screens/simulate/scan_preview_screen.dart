@@ -152,7 +152,7 @@ class _ScanPreviewScreenState extends State<ScanPreviewScreen> {
                     const SizedBox(height: 12),
                   ],
 
-                  // Kartu Ringkasan Angka Label dengan Grid 2x2 Bersih
+                  // Ringkasan angka hasil pembacaan label
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.all(16),
@@ -229,7 +229,7 @@ class _ScanPreviewScreenState extends State<ScanPreviewScreen> {
                   ),
                   const SizedBox(height: 12),
 
-                  // Kartu Komposisi dengan Chip Pil Bersih
+                  // Daftar bahan komposisi
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.all(16),
@@ -290,7 +290,7 @@ class _ScanPreviewScreenState extends State<ScanPreviewScreen> {
               ),
             ),
 
-            // Sticky Bottom Bar: Edit & Simulasikan
+            // Tombol bawah: Edit & Simulasikan
             Container(
               padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
               color: AppColors.background,

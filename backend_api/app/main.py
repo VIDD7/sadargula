@@ -131,7 +131,7 @@ def parse_nutrition(payload: ParseNutritionRequest):
 
 @app.post("/chat", response_model=ChatResponse)
 def chat(payload: ChatRequest):
-    """Endpoint edukasi Tanya AI dengan medical guardrail & konteks profil AHA."""
+    """Melayani pertanyaan edukasi Tanya AI dengan batasan non-medis & konteks profil AHA."""
     return generate_chat_reply(payload)
 
 

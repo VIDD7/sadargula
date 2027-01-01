@@ -192,7 +192,7 @@ def send_themed_password_reset_email(
     use_resend = settings.is_email_configured
     active_mode = "resend_html" if use_resend else "smtp_html"
 
-    # Praktik keamanan anti-account-enumeration: jangan bocorkan apakah email terdaftar atau tidak
+    # Beri pesan netral agar tidak membocorkan apakah email terdaftar atau belum
     neutral_msg = (
         "Jika email terdaftar, tautan atur ulang kata sandi telah dikirim."
         if lang == "id"

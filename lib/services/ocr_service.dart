@@ -119,11 +119,11 @@ class OcrService {
     return _reconstructRows(recognized);
   }
 
-  /// Pipeline CV + OCR:
-  /// 1. Deteksi & potong area `nutrition_table` dan `ingredients` via YOLO11n.
-  /// 2. Baca teks tiap potongan via ML Kit OCR (dengan rekonstruksi baris 2 kolom).
-  /// 3. Fallback ke gambar penuh bila salah satu kotak tidak terdeteksi.
-  /// 4. Hapus file potongan sementara segera setelah OCR selesai.
+  /// Langkah pembacaan label dari foto:
+  /// 1. Deteksi & potong area tabel gizi dan komposisi memakai YOLO11n.
+  /// 2. Baca teks tiap potongan dengan Google ML Kit (susun ulang baris 2 kolom).
+  /// 3. Baca seluruh foto sebagai cadangan jika kotak label belum ketemu.
+  /// 4. Hapus file potongan sementara segera setelah teks selesai dibaca.
   Future<LabelOcrResult> extractLabelText(String imagePath) async {
     LabelCropResult cropResult = const LabelCropResult();
 

@@ -656,7 +656,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
               ),
 
             if (isLive) ...[
-              // Siku fokus 4 sudut (autofocus corner brackets) sesuai referensi desain
+              // Bingkai siku fokus di 4 sudut kamera
               IgnorePointer(
                 child: SizedBox(
                   width: 244,

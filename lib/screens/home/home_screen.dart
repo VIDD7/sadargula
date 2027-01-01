@@ -19,7 +19,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  // Satu warna solid konsisten: Solid Emerald Teal (#0F5247) di atas kanvas putih bersih
+  // Gaya kartu seragam memakai warna utama aplikasi
   static const Color _surfaceBorder = AppColors.border;
   static const Color _mutedInk = AppColors.textSecondary;
 
@@ -331,7 +331,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(height: 18),
 
-          // 3. Panduan Kadar Gula (semua chip utuh dengan Wrap, tanpa 5 bar tambahan)
+          // 2. Panduan Kadar Gula
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18),
             child: Container(
@@ -361,7 +361,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 13),
 
-                  // Strip 5 kolom simetris monokrom (tanpa bulatan warna-warni)
+                  // Pilihan 5 tingkat kadar gula
                   Container(
                     padding: const EdgeInsets.all(4),
                     decoration: BoxDecoration(
@@ -495,7 +495,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(height: 22),
 
-          // 4. Mulai Cepat
+          // 3. Mulai Cepat
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18),
             child: _SectionHeader(
@@ -554,7 +554,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(height: 22),
 
-          // 5. Terakhir Di-scan (0: empty state, 1: penuh, 2–4: geser samping)
+          // 4. Terakhir Di-scan
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18),
             child: _SectionHeader(
@@ -680,7 +680,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
 
-          // 6. Wawasan (ID) / Insight (EN) — carousel geser berwarna lembut
+          // 5. Wawasan
           if (articles.isNotEmpty) ...[
             const SizedBox(height: 22),
             Padding(

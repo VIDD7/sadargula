@@ -172,7 +172,7 @@ def _build_guardrail_reply(payload: ChatRequest, lang: str) -> str:
 
 
 def _build_local_fallback_reply(payload: ChatRequest, lang: str) -> str:
-    """Balasan cadangan berbasis aturan bila layanan LLM sedang tidak aktif/terjangkau."""
+    """Jawaban cadangan sederhana bila layanan AI sedang tidak bisa dihubungi."""
     drink = payload.drink_context
     user = payload.user_context
     unit_display = user.unit_display if user else "gram"
@@ -263,7 +263,7 @@ def _build_context_block(
     drink: Optional[ChatDrinkContext],
     lang: str,
 ) -> str:
-    """Menyusun blok konteks profil AHA dan minuman aktif secara terstruktur untuk LLM."""
+    """Menyusun ringkasan data profil AHA dan minuman aktif sebagai konteks jawaban AI."""
     lines: List[str] = []
 
     if user is not None:
@@ -468,7 +468,7 @@ def generate_chat_reply(payload: ChatRequest) -> ChatResponse:
     lang = _get_lang(payload)
     disclaimer = _DISCLAIMER_EN if lang == "en" else _DISCLAIMER_ID
 
-    # Lapis 1 (Deterministik): cegah pertanyaan diagnosis/kondisi medis sebelum memanggil LLM
+    # Langkah 1: tahan pertanyaan medis/penyakit sebelum diteruskan ke AI
     if _is_medical_question(payload.message):
         return ChatResponse(
             reply=_build_guardrail_reply(payload, lang),
@@ -477,7 +477,7 @@ def generate_chat_reply(payload: ChatRequest) -> ChatResponse:
             disclaimer=disclaimer,
         )
 
-    # Lapis 2 (LLM API): gunakan system prompt terstruktur & konteks AHA/minuman aktif
+    # Langkah 2: kirim pertanyaan beserta konteks profil AHA & minuman ke AI
     system_prompt = _build_system_prompt(payload, lang)
     llm_reply = _call_external_llm(payload, system_prompt, lang)
     if llm_reply:
@@ -488,7 +488,7 @@ def generate_chat_reply(payload: ChatRequest) -> ChatResponse:
             disclaimer=disclaimer,
         )
 
-    # Fallback lokal bila LLM tidak dikonfigurasi atau sedang gagal dihubungi
+    # Jawaban cadangan bila layanan AI sedang tidak terjangkau
     return ChatResponse(
         reply=_build_local_fallback_reply(payload, lang),
         mode="local_rule_based",

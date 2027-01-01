@@ -223,7 +223,7 @@ class ResultScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
 
-                  // 2. Hero Simulasi Botol Transparan + 4 Metrik
+                  // 2. Simulasi Botol & 4 Ringkasan Nilai Gizi
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
@@ -275,7 +275,7 @@ class ResultScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
 
-                  // 3. Urutan 1: Aktivitas Jalan Santai (Solid Emerald Teal)
+                  // 3. Perkiraan Aktivitas Jalan Santai
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
@@ -310,7 +310,7 @@ class ResultScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
 
-                  // 4. Urutan 2: Keterangan Data & Rincian Lapisan
+                  // 4. Rincian Lapisan & Komposisi
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.all(16),
@@ -434,7 +434,7 @@ class ResultScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
 
-                  // 5. Urutan 3: Saran (Selaras Warna Utama)
+                  // 5. Catatan & Saran
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
@@ -490,7 +490,7 @@ class ResultScreen extends StatelessWidget {
               ),
             ),
 
-            // Sticky Bottom Actions: Bandingkan & Tanya AI
+            // Tombol bawah: Bandingkan & Tanya AI
             Container(
               padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
               color: AppColors.background,

@@ -599,7 +599,7 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Helper backend CV/OCR (`ScanScreen` -> `POST /parse-nutrition`)
+  // Mengolah teks hasil scan label gizi lewat backend
   Future<ParseNutritionResult> parseNutritionText({
     required String rawText,
     String? nutritionText,
