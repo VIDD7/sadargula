@@ -31,7 +31,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         _OnboardingSlide(
           icon: Icons.document_scanner_outlined,
           title: 'Baca Label Lebih Cepat',
-          description: 'Pindai tabel nilai gizi dan komposisi minuman kemasan untuk melihat jumlah gula secara instan.',
+          description: 'Pindai tabel nilai gizi minuman kemasan untuk melihat jumlah gula secara instan.',
         ),
         _OnboardingSlide(
           icon: Icons.local_drink_outlined,
@@ -50,7 +50,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       _OnboardingSlide(
         icon: Icons.document_scanner_outlined,
         title: 'Read Labels Faster',
-        description: 'Scan nutrition facts and ingredient lists on packaged drinks to spot sugar content right away.',
+        description: 'Scan nutrition facts tables on packaged drinks to spot sugar content right away.',
       ),
       _OnboardingSlide(
         icon: Icons.local_drink_outlined,

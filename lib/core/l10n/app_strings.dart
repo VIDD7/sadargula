@@ -64,8 +64,8 @@ class AppStrings {
   String get drinkNameHint =>
       _id ? 'Contoh: Susu Cokelat UHT' : 'Example: Chocolate UHT Milk';
   String get scanFrameHint => _id
-      ? 'Arahkan kotak ke label nilai gizi & komposisi'
-      : 'Align frame with nutrition facts & ingredients';
+      ? 'Arahkan kotak ke tabel nilai gizi'
+      : 'Align frame with nutrition facts table';
   String get btnCamera => _id ? 'Kamera' : 'Camera';
   String get btnGallery => _id ? 'Galeri' : 'Gallery';
   String get btnManualInput => _id ? 'Input Manual' : 'Manual Input';
