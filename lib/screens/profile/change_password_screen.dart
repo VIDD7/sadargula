@@ -115,6 +115,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     final state = context.watch<AppState>();
     final s = state.strings;
     final isId = state.lang == AppLanguage.id;
+    final usesPassword = state.currentUserUsesPassword;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -142,7 +143,18 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
-                child: Column(
+                child: !usesPassword
+                    ? Text(
+                        isId
+                            ? 'Akun ini masuk menggunakan Google, sehingga kata sandi dikelola langsung melalui Akun Google kamu.'
+                            : 'This account signs in with Google, so your password is managed directly through your Google Account.',
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          color: AppColors.textSecondary,
+                          height: 1.45,
+                        ),
+                      )
+                    : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
@@ -278,8 +290,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     ElevatedButton(
                       onPressed: _isSubmitting ? null : _submit,
                       style: ElevatedButton.styleFrom(
-                        disabledBackgroundColor: AppColors.ink.withValues(
-                          alpha: 0.75,
+                        disabledBackgroundColor: AppColors.primary.withValues(
+                          alpha: 0.55,
                         ),
                         disabledForegroundColor: AppColors.surface,
                       ),

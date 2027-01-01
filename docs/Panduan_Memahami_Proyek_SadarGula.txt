@@ -159,10 +159,14 @@ d) Kamera, Deteksi Label, dan Baca Teks (seperti LATIHAN COMPUTER VISION)
      otomatis dibersihkan jika sudah lewat 30 hari.
 
 7) Profil (Tab 5)
-   - Tempat mengubah foto profil, data diri, email, kata sandi, bahasa
-     (Indonesia / Inggris), satuan gula (gram / sendok teh), keluar
-     akun, serta tombol Hapus Akun permanen (menghapus profil, seluruh
-     riwayat scan, riwayat chat, dan akun login setelah konfirmasi ulang).
+   - Tempat mengubah foto profil, data diri, bahasa (Indonesia /
+     Inggris), satuan gula (gram / sendok teh), keluar akun, serta
+     tombol Hapus Akun permanen (menghapus profil, seluruh riwayat
+     scan, riwayat chat, dan akun login setelah konfirmasi ulang).
+   - Khusus akun yang daftar lewat Email & kata sandi juga tersedia
+     menu Ubah Email, Ubah Kata Sandi, dan Verifikasi Email. Untuk
+     akun Login Google, menu tersebut otomatis disembunyikan dan
+     ditampilkan label "Masuk dengan Google".
 
 
 ------------------------------------------------------------------------

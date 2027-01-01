@@ -172,6 +172,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
     final state = context.watch<AppState>();
     final s = state.strings;
     final isId = state.lang == AppLanguage.id;
+    final usesPassword = state.currentUserUsesPassword;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -199,7 +200,18 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
-                child: Column(
+                child: !usesPassword
+                    ? Text(
+                        isId
+                            ? 'Akun ini masuk menggunakan Google, sehingga alamat email mengikuti Akun Google kamu dan tidak perlu diubah dari sini.'
+                            : 'This account signs in with Google, so your email follows your Google Account and cannot be changed here.',
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          color: AppColors.textSecondary,
+                          height: 1.45,
+                        ),
+                      )
+                    : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
@@ -312,8 +324,8 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
                           ? null
                           : _submitChange,
                       style: ElevatedButton.styleFrom(
-                        disabledBackgroundColor: AppColors.ink.withValues(
-                          alpha: 0.75,
+                        disabledBackgroundColor: AppColors.primary.withValues(
+                          alpha: 0.55,
                         ),
                         disabledForegroundColor: AppColors.surface,
                       ),

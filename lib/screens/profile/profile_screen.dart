@@ -303,6 +303,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final s = state.strings;
     final isId = state.lang == AppLanguage.id;
     final user = state.user;
+    final usesPassword = state.currentUserUsesPassword;
     final initial = user.name.trim().isNotEmpty
         ? user.name.trim()[0].toUpperCase()
         : '?';
@@ -413,6 +414,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 color: AppColors.textSecondary,
               ),
             ),
+            if (!usesPassword) ...[
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.primarySoft,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  isId ? 'Masuk dengan Google' : 'Signed in with Google',
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
         const SizedBox(height: 22),
@@ -444,44 +466,46 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   );
                 },
               ),
-              const Divider(),
-              _MenuRow(
-                icon: Icons.email_outlined,
-                label: isId ? 'Ubah Email' : 'Change Email',
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const ChangeEmailScreen(),
-                    ),
-                  );
-                },
-              ),
-              const Divider(),
-              _MenuRow(
-                icon: Icons.lock_outline_rounded,
-                label: s.menuChangePassword,
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const ChangePasswordScreen(),
-                    ),
-                  );
-                },
-              ),
-              const Divider(),
-              _MenuRow(
-                icon: Icons.mark_email_read_outlined,
-                label: s.menuVerifyEmail,
-                trailingText: user.emailVerified ? s.verified : s.unverified,
-                trailingHighlight: user.emailVerified,
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const VerifyEmailScreen(),
-                    ),
-                  );
-                },
-              ),
+              if (usesPassword) ...[
+                const Divider(),
+                _MenuRow(
+                  icon: Icons.email_outlined,
+                  label: isId ? 'Ubah Email' : 'Change Email',
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const ChangeEmailScreen(),
+                      ),
+                    );
+                  },
+                ),
+                const Divider(),
+                _MenuRow(
+                  icon: Icons.lock_outline_rounded,
+                  label: s.menuChangePassword,
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const ChangePasswordScreen(),
+                      ),
+                    );
+                  },
+                ),
+                const Divider(),
+                _MenuRow(
+                  icon: Icons.mark_email_read_outlined,
+                  label: s.menuVerifyEmail,
+                  trailingText: user.emailVerified ? s.verified : s.unverified,
+                  trailingHighlight: user.emailVerified,
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const VerifyEmailScreen(),
+                      ),
+                    );
+                  },
+                ),
+              ],
             ],
           ),
         ),
