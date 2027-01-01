@@ -55,12 +55,16 @@ app.add_middleware(
 @app.get("/", response_class=HTMLResponse)
 def read_root():
     apk_ready = _APK_PATH.is_file()
-    apk_size_mb = (_APK_PATH.stat().st_size / (1024 * 1024)) if apk_ready else None
+    apk_stat = _APK_PATH.stat() if apk_ready else None
+    apk_size_mb = (apk_stat.st_size / (1024 * 1024)) if apk_stat else None
+    apk_cache_key = str(int(apk_stat.st_mtime)) if apk_stat else None
     return HTMLResponse(
         content=render_home_page(
             apk_available=apk_ready,
             apk_size_mb=apk_size_mb,
-        )
+            apk_cache_key=apk_cache_key,
+        ),
+        headers={"Cache-Control": "no-store, no-cache, must-revalidate"},
     )
 
 
@@ -93,6 +97,7 @@ def download_apk():
         path=_APK_PATH,
         media_type="application/vnd.android.package-archive",
         filename="SadarGula-v1.0.apk",
+        headers={"Cache-Control": "no-store, no-cache, must-revalidate"},
     )
 
 

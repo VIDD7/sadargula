@@ -10,6 +10,7 @@ def render_home_page(
     apk_available: bool = False,
     apk_size_mb: Optional[float] = None,
     app_version: str = "1.0",
+    apk_cache_key: Optional[str] = None,
 ) -> str:
     """Halaman beranda & unduh APK Sadar Gula (selaras tema solid #0F5247)."""
     if apk_available:
@@ -18,9 +19,14 @@ def render_home_page(
             if apk_size_mb is not None and apk_size_mb > 0
             else ""
         )
+        download_href = (
+            f"/download/sadargula.apk?v={apk_cache_key}"
+            if apk_cache_key
+            else "/download/sadargula.apk"
+        )
         download_block = f"""
       <div class="actions">
-        <a class="btn btn-primary" href="/download/sadargula.apk" download="SadarGula-v{app_version}.apk">
+        <a class="btn btn-primary" href="{download_href}" download="SadarGula-v{app_version}.apk">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
             <polyline points="7 10 12 15 17 10"/>
