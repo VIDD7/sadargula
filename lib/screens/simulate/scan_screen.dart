@@ -560,11 +560,12 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     final isId = state.lang == AppLanguage.id;
     final controller = _controller;
     final isLive = controller != null && controller.value.isInitialized;
+    final isBusy = _isCapturing || _isPickingImage || _isProcessingScan;
 
     return Container(
-      height: 340,
+      height: 430,
       decoration: BoxDecoration(
-        color: const Color(0xFF1E2430),
+        color: const Color(0xFF151B23),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: AppColors.border, width: 1),
       ),
@@ -582,7 +583,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                     height: 26,
                     child: CircularProgressIndicator(
                       strokeWidth: 2.4,
-                      color: AppColors.ink,
+                      color: Colors.white,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -592,7 +593,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
-                      color: AppColors.textSecondary,
+                      color: Colors.white70,
                     ),
                   ),
                 ],
@@ -608,7 +609,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                     height: 24,
                     child: CircularProgressIndicator(
                       strokeWidth: 2.2,
-                      color: AppColors.ink,
+                      color: Colors.white,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -616,21 +617,21 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                     isId ? 'Menyiapkan kamera...' : 'Starting camera...',
                     style: const TextStyle(
                       fontSize: 13,
-                      color: AppColors.textSecondary,
+                      color: Colors.white70,
                     ),
                   ),
                 ],
               )
             else
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 72),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(
                       Icons.videocam_off_outlined,
                       size: 38,
-                      color: AppColors.textSecondary,
+                      color: Colors.white60,
                     ),
                     const SizedBox(height: 12),
                     Text(
@@ -641,13 +642,19 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         fontSize: 12.5,
-                        color: AppColors.textSecondary,
+                        color: Colors.white70,
                         height: 1.4,
                       ),
                     ),
                     const SizedBox(height: 14),
                     OutlinedButton.icon(
                       onPressed: _retryCamera,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Colors.white,
+                        side: BorderSide(
+                          color: Colors.white.withValues(alpha: 0.45),
+                        ),
+                      ),
                       icon: const Icon(Icons.refresh, size: 17),
                       label: Text(isId ? 'Coba Lagi' : 'Retry'),
                     ),
@@ -656,54 +663,26 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
               ),
 
             if (isLive) ...[
-              // Bingkai siku fokus di 4 sudut kamera
-              IgnorePointer(
-                child: SizedBox(
-                  width: 244,
-                  height: 184,
-                  child: CustomPaint(painter: _CornerBracketsPainter()),
-                ),
-              ),
+              // Petunjuk singkat di bagian atas bingkai kamera
               Positioned(
-                top: 10,
-                right: 10,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (_isBackCamera)
-                      _OverlayIconButton(
-                        icon: _isFlashOn ? Icons.flash_on : Icons.flash_off,
-                        tooltip: isId ? 'Lampu kilat' : 'Flash',
-                        onPressed: _toggleFlash,
-                      ),
-                    if (_cameras.length > 1) ...[
-                      const SizedBox(width: 8),
-                      _OverlayIconButton(
-                        icon: Icons.cameraswitch_outlined,
-                        tooltip: isId ? 'Ganti kamera' : 'Switch camera',
-                        onPressed: _switchCamera,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              Positioned(
-                bottom: 12,
-                left: 16,
-                right: 16,
-                child: Center(
+                top: 12,
+                left: 14,
+                right: _cameras.length > 1 ? 58 : 14,
+                child: Align(
+                  alignment: Alignment.centerLeft,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.55),
+                      color: Colors.black.withValues(alpha: 0.52),
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
                       s.scanFrameHint,
-                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 11.5,
                         color: Colors.white,
@@ -712,7 +691,79 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                   ),
                 ),
               ),
+
+              if (_cameras.length > 1)
+                Positioned(
+                  top: 10,
+                  right: 10,
+                  child: _OverlayIconButton(
+                    icon: Icons.cameraswitch_outlined,
+                    tooltip: isId ? 'Ganti kamera' : 'Switch camera',
+                    onPressed: _switchCamera,
+                  ),
+                ),
+
+              // Bingkai siku fokus di 4 sudut kamera
+              IgnorePointer(
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 54),
+                  child: SizedBox(
+                    width: 248,
+                    height: 196,
+                    child: CustomPaint(painter: _CornerBracketsPainter()),
+                  ),
+                ),
+              ),
             ],
+
+            // Kontrol bawah di dalam bingkai kamera: Galeri | Ambil Foto | Kilat
+            if (!_isProcessingScan)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(22, 18, 22, 14),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.transparent,
+                        Colors.black.withValues(alpha: 0.68),
+                      ],
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      _CameraDockButton(
+                        icon: Icons.photo_library_outlined,
+                        label: s.btnGallery,
+                        onTap: isBusy ? null : () => _pickFromGallery(state),
+                      ),
+                      _ShutterButton(
+                        isCapturing: _isCapturing,
+                        isEnabled: !isBusy && isLive,
+                        tooltip: isId ? 'Ambil Foto' : 'Capture',
+                        onTap: () => _capturePhoto(state),
+                      ),
+                      if (isLive && _isBackCamera)
+                        _CameraDockButton(
+                          icon: _isFlashOn
+                              ? Icons.flash_on_rounded
+                              : Icons.flash_off_rounded,
+                          label: isId ? 'Kilat' : 'Flash',
+                          isActive: _isFlashOn,
+                          onTap: isBusy ? null : _toggleFlash,
+                        )
+                      else
+                        const SizedBox(width: 60),
+                    ],
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -737,11 +788,10 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       });
     }
 
-    final isLive = _controller != null && _controller!.value.isInitialized;
     final isBusy = _isCapturing || _isPickingImage || _isProcessingScan;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
       children: [
         Text(
           s.scanTitle,
@@ -750,10 +800,10 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
             fontSize: 16,
             fontWeight: FontWeight.w700,
             color: AppColors.ink,
-            letterSpacing: 0.6,
+            letterSpacing: 0.4,
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(14),
@@ -780,55 +830,9 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
             ),
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
         _buildViewfinder(context, state),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: ElevatedButton.icon(
-                onPressed: isBusy ? null : () => _capturePhoto(state),
-                style: ElevatedButton.styleFrom(
-                  disabledBackgroundColor: AppColors.ink.withValues(
-                    alpha: 0.75,
-                  ),
-                  disabledForegroundColor: AppColors.surface,
-                ),
-                icon: _isCapturing
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: AppColors.surface,
-                        ),
-                      )
-                    : Icon(
-                        isLive
-                            ? Icons.camera_alt_outlined
-                            : Icons.photo_camera_outlined,
-                        size: 18,
-                      ),
-                label: Text(
-                  isLive
-                      ? (state.lang == AppLanguage.id
-                            ? 'Ambil Foto'
-                            : 'Capture')
-                      : s.btnCamera,
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: isBusy ? null : () => _pickFromGallery(state),
-                icon: const Icon(Icons.photo_library_outlined, size: 18),
-                label: Text(s.btnGallery),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         SizedBox(
           width: double.infinity,
           child: OutlinedButton.icon(
@@ -864,6 +868,129 @@ class _OverlayIconButton extends StatelessWidget {
         icon: Icon(icon, size: 19, color: Colors.white),
         constraints: const BoxConstraints(minWidth: 38, minHeight: 38),
         padding: EdgeInsets.zero,
+      ),
+    );
+  }
+}
+
+class _CameraDockButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool isActive;
+  final VoidCallback? onTap;
+
+  const _CameraDockButton({
+    required this.icon,
+    required this.label,
+    this.isActive = false,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 60,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: isActive
+                        ? AppColors.primary
+                        : Colors.black.withValues(alpha: 0.45),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: Colors.white.withValues(
+                        alpha: isActive ? 0.9 : 0.35,
+                      ),
+                      width: 1.2,
+                    ),
+                  ),
+                  child: Icon(icon, size: 21, color: Colors.white),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ShutterButton extends StatelessWidget {
+  final bool isCapturing;
+  final bool isEnabled;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  const _ShutterButton({
+    required this.isCapturing,
+    required this.isEnabled,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: GestureDetector(
+        onTap: isEnabled ? onTap : null,
+        child: AnimatedOpacity(
+          duration: const Duration(milliseconds: 150),
+          opacity: isEnabled ? 1.0 : 0.45,
+          child: Container(
+            width: 68,
+            height: 68,
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 3),
+              color: Colors.black.withValues(alpha: 0.2),
+            ),
+            child: Container(
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white,
+              ),
+              alignment: Alignment.center,
+              child: isCapturing
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        color: AppColors.primary,
+                      ),
+                    )
+                  : const Icon(
+                      Icons.camera_alt_rounded,
+                      size: 26,
+                      color: AppColors.primary,
+                    ),
+            ),
+          ),
+        ),
       ),
     );
   }
